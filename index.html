@@ -47,49 +47,88 @@
       padding: 14px 10px 44px;
     }
 
-    /* شريط أدوات التطبيق العلوي */
+    /* القائمة العلوية المرتبة للجوال والكمبيوتر */
     .app-toolbar {
       width: 100%;
       max-width: 210mm;
       background: #FFFFFF;
       border: 1px solid var(--border-soft);
-      border-radius: 14px;
-      padding: 10px 14px;
+      border-radius: 16px;
+      padding: 12px 14px;
       margin-bottom: 14px;
       display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
+      flex-direction: column;
+      gap: 10px;
       box-shadow: 0 4px 16px rgba(74, 29, 122, 0.08);
     }
 
-    .toolbar-brand {
+    .toolbar-top-row {
       display: flex;
       align-items: center;
-      gap: 8px;
+      justify-content: space-between;
+      gap: 10px;
       flex-wrap: wrap;
+    }
+
+    .toolbar-title-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .toolbar-title {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--purple-dark);
+      line-height: 1.3;
+    }
+
+    .toolbar-sub {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      font-weight: 600;
     }
 
     .toolbar-badge {
       background: var(--purple-dark);
       color: #fff;
       font-weight: 700;
-      font-size: 11.5px;
-      padding: 3px 9px;
+      font-size: 11px;
+      padding: 4px 10px;
       border-radius: 999px;
       border: 1px solid var(--gold);
       white-space: nowrap;
     }
 
-    /* مبدل نوع الفاتورة (فرد / مؤسسة) */
-    .mode-switcher {
-      display: inline-flex;
+    /* شريط تبديل فرد / مؤسسة بارز وواضح */
+    .mode-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
       background: var(--card-bg);
       border: 1px solid var(--border-soft);
-      border-radius: 9px;
+      border-radius: 11px;
+      padding: 6px 8px;
+      flex-wrap: wrap;
+    }
+
+    .mode-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+      padding-right: 4px;
+    }
+
+    .mode-switcher {
+      display: inline-grid;
+      grid-template-columns: 1fr 1fr;
+      background: #ECE8F6;
+      border-radius: 8px;
       padding: 3px;
       gap: 4px;
+      flex: 1;
+      min-width: 210px;
     }
 
     .mode-btn {
@@ -98,23 +137,26 @@
       font-weight: 700;
       border: none;
       border-radius: 6px;
-      padding: 4px 10px;
+      padding: 6px 10px;
       cursor: pointer;
       background: transparent;
       color: var(--text-muted);
       transition: 0.2s ease;
       white-space: nowrap;
+      text-align: center;
     }
 
     .mode-btn.active {
       background: var(--purple-dark);
       color: #FFFFFF;
+      box-shadow: 0 2px 6px rgba(74, 29, 122, 0.22);
     }
 
+    /* شبكة أزرار الإجراءات */
     .toolbar-actions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 7px;
     }
 
     .btn {
@@ -122,11 +164,12 @@
       font-size: 12px;
       font-weight: 700;
       border: none;
-      border-radius: 8px;
-      padding: 6px 11px;
+      border-radius: 9px;
+      padding: 8px 10px;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
+      justify-content: center;
       gap: 5px;
       transition: 0.2s ease;
       white-space: nowrap;
@@ -153,9 +196,19 @@
 
     #installBtn {
       display: none;
+      grid-column: 1 / -1;
       background: linear-gradient(135deg, #4A1D7A, #6B2EB0);
       color: #FFF;
       border: 1px solid var(--gold);
+    }
+
+    @media (max-width: 560px) {
+      .toolbar-actions {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .mode-switcher {
+        width: 100%;
+      }
     }
 
     /* التحكم في إظهار/إخفاء حقول المؤسسة */
@@ -601,17 +654,26 @@
 </head>
 <body class="mode-indiv">
 
-  <!-- شريط أدوات التطبيق -->
+  <!-- القائمة العلوية المرتبة -->
   <div class="app-toolbar no-print">
-    <div class="toolbar-brand">
+    <div class="toolbar-top-row">
+      <div class="toolbar-title-wrap">
+        <span class="toolbar-title">نظام فواتير خدمات الإنترنت الشاملة</span>
+        <span class="toolbar-sub">إصدار وفوترة إلكترونية سريعة</span>
+      </div>
       <span class="toolbar-badge">PWA</span>
+    </div>
+
+    <div class="mode-bar">
+      <span class="mode-label">نوع الفاتورة:</span>
       <div class="mode-switcher" role="group" aria-label="نوع الفاتورة">
         <button type="button" class="mode-btn active" id="btnIndiv" onclick="setInvoiceMode('indiv')">👤 فرد (مبسطة)</button>
         <button type="button" class="mode-btn" id="btnOrg" onclick="setInvoiceMode('org')">🏢 مؤسسة (ضريبية)</button>
       </div>
     </div>
+
     <div class="toolbar-actions">
-      <button id="installBtn" class="btn">📲 تثبيت</button>
+      <button id="installBtn" class="btn">📲 تثبيت التطبيق</button>
       <button class="btn btn-outline" onclick="addRow()">+ خدمة</button>
       <button class="btn btn-gold" onclick="saveInvoiceData()">💾 حفظ</button>
       <button class="btn btn-outline" onclick="resetInvoiceData()">↺ افتراضي</button>
@@ -953,20 +1015,20 @@
     }
 
     function saveInvoiceData() {
-      localStorage.setItem('cis_invoice_html_v4', document.getElementById('invoiceSheet').innerHTML);
-      localStorage.setItem('cis_invoice_mode_v4', currentMode);
+      localStorage.setItem('cis_invoice_html_v5', document.getElementById('invoiceSheet').innerHTML);
+      localStorage.setItem('cis_invoice_mode_v5', currentMode);
       alert('تم حفظ بيانات الفاتورة محلياً داخل التطبيق.');
     }
 
     function resetInvoiceData() {
-      localStorage.removeItem('cis_invoice_html_v4');
-      localStorage.removeItem('cis_invoice_mode_v4');
+      localStorage.removeItem('cis_invoice_html_v5');
+      localStorage.removeItem('cis_invoice_mode_v5');
       location.reload();
     }
 
     window.addEventListener('DOMContentLoaded', () => {
-      const savedHtml = localStorage.getItem('cis_invoice_html_v4');
-      const savedMode = localStorage.getItem('cis_invoice_mode_v4');
+      const savedHtml = localStorage.getItem('cis_invoice_html_v5');
+      const savedMode = localStorage.getItem('cis_invoice_mode_v5');
       if (savedHtml) {
         document.getElementById('invoiceSheet').innerHTML = savedHtml;
       }
