@@ -1,0 +1,21 @@
+{
+  "name": "فواتير خدمات الإنترنت الشاملة",
+  "short_name": "فواتير الشاملة",
+  "description": "تطبيق ويب تقدمي (PWA) لإصدار وطباعة فواتير مبيعات خدمات الإنترنت الشاملة",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#1B0E36",
+  "theme_color": "#4A1D7A",
+  "lang": "ar",
+  "dir": "rtl",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
