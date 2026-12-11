@@ -52,7 +52,7 @@
       border: 1.5px solid var(--gold);
       border-radius: 16px;
       padding: 14px 16px;
-      margin-bottom: 14px;
+      margin-bottom: 12px;
       display: none;
       flex-direction: column;
       gap: 10px;
@@ -110,6 +110,7 @@
       justify-content: center;
       gap: 6px;
       transition: 0.2s ease;
+      text-decoration: none;
       white-space: nowrap;
     }
 
@@ -127,6 +128,47 @@
     }
     .btn-light:hover { background: rgba(255, 255, 255, 0.24); }
 
+    /* صندوق تعليمات استرجاع الفاتورة بالكود ورابط search.html */
+    .recovery-notice {
+      width: 100%;
+      max-width: 210mm;
+      background: var(--gold-light);
+      border: 1px solid var(--gold-border);
+      border-radius: 14px;
+      padding: 11px 15px;
+      margin-bottom: 14px;
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      font-size: 12.5px;
+      line-height: 1.7;
+      color: var(--text-main);
+    }
+
+    .recovery-notice strong {
+      color: var(--purple-dark);
+    }
+
+    .recovery-link-btn {
+      background: #FFFFFF;
+      color: var(--purple-dark);
+      border: 1.5px solid var(--purple-dark);
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 800;
+      text-decoration: none;
+      white-space: nowrap;
+      transition: 0.2s ease;
+    }
+
+    .recovery-link-btn:hover {
+      background: var(--purple-dark);
+      color: #FFFFFF;
+    }
+
     .status-strip {
       background: rgba(255, 255, 255, 0.1);
       border: 1px solid rgba(255, 255, 255, 0.18);
@@ -136,95 +178,6 @@
       font-weight: 600;
       color: #FDF7EA;
       text-align: center;
-    }
-
-    /* بطاقة وتعليمات وتبويب البحث عن الفاتورة */
-    .code-entry-card {
-      width: 100%;
-      max-width: 460px;
-      background: #FFFFFF;
-      border: 1px solid var(--border-soft);
-      border-top: 5px solid var(--purple-dark);
-      border-radius: 16px;
-      padding: 22px 20px;
-      margin-bottom: 14px;
-      text-align: center;
-      box-shadow: 0 10px 28px rgba(31, 25, 46, 0.1);
-      display: none;
-    }
-
-    .search-tab-header {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      background: var(--card-bg);
-      color: var(--purple-dark);
-      border: 1.5px solid var(--purple-dark);
-      border-radius: 999px;
-      padding: 5px 14px;
-      font-size: 12.5px;
-      font-weight: 800;
-      margin-bottom: 12px;
-    }
-
-    .recovery-guide {
-      background: var(--gold-light);
-      border: 1px solid var(--gold-border);
-      border-radius: 10px;
-      padding: 9px 12px;
-      font-size: 12px;
-      font-weight: 700;
-      color: var(--text-main);
-      line-height: 1.65;
-      margin-bottom: 14px;
-      text-align: right;
-    }
-
-    .entry-logo {
-      width: 64px;
-      height: 64px;
-      margin: 0 auto 10px;
-      border-radius: 50%;
-      background: radial-gradient(circle at 30% 30%, #4A1D7A, #1B0933);
-      border: 2px solid var(--gold);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 8px;
-      overflow: hidden;
-    }
-
-    .entry-logo img {
-      width: 100%;
-      height: 100%;
-      object-fit: contain;
-    }
-
-    .code-entry-card h2 {
-      font-size: 17.5px;
-      font-weight: 800;
-      color: var(--purple-dark);
-      margin-bottom: 6px;
-    }
-
-    .code-input {
-      width: 100%;
-      font-family: 'Cairo', sans-serif;
-      font-size: 15px;
-      font-weight: 800;
-      padding: 10px 12px;
-      border: 1.5px solid var(--border-soft);
-      border-radius: 10px;
-      text-align: center;
-      text-transform: uppercase;
-      direction: ltr;
-      margin-bottom: 10px;
-    }
-
-    .code-input:focus {
-      outline: none;
-      border-color: var(--purple-dark);
     }
 
     .invoice-sheet {
@@ -547,9 +500,6 @@
         grid-template-columns: 1fr 1fr;
         width: 100%;
       }
-      .client-actions .btn-gold {
-        grid-column: 1 / -1;
-      }
       .invoice-sheet {
         width: 100%;
         min-height: auto;
@@ -592,7 +542,7 @@
         margin: 0 !important;
       }
       .client-bar,
-      .code-entry-card {
+      .recovery-notice {
         display: none !important;
       }
       .invoice-sheet {
@@ -628,7 +578,7 @@
 </head>
 <body>
 
-  <!-- شريط العميل العلوي -->
+  <!-- شريط الكود والطباعة -->
   <div class="client-bar" id="clientBar">
     <div class="client-bar-top">
       <div class="code-group">
@@ -637,25 +587,18 @@
       </div>
       <div class="client-actions">
         <button type="button" class="btn btn-light" onclick="copyCode()">📋 نسخ الكود</button>
-        <button type="button" class="btn btn-light" onclick="toggleSearchBox()">🔎 البحث عن فاتورة</button>
         <button type="button" class="btn btn-gold" onclick="printOrSavePdf()">🖨️ حفظ / طباعة PDF</button>
       </div>
     </div>
     <div class="status-strip" id="pdfStatusMsg">الفاتورة جاهزة — اضغط على «حفظ / طباعة PDF» لحفظ نسخة واضحة على جهازك</div>
   </div>
 
-  <!-- تبويب وتعليمات البحث عن الفاتورة -->
-  <div class="code-entry-card" id="codeEntryCard">
-    <div class="search-tab-header">🔎 تبويب البحث عن الفاتورة</div>
-    <div class="entry-logo">
-      <img src="icon.svg" alt="شعار خدمات الإنترنت الشاملة" onerror="handleLogoFallback(this)" />
+  <!-- تعليمات استرجاع الفاتورة عن طريق الكود ورابط صفحة search.html -->
+  <div class="recovery-notice" id="recoveryNotice">
+    <div>
+      <strong>تعليمات استرجاع الفاتورة بالكود:</strong> احتفظ بكود الفاتورة (<strong dir="ltr" id="noticeCodeText">---</strong>)؛ وعند رغبتك باسترجاعها لاحقاً انسخ الكود والصقه في صفحة الاسترجاع المستقلة.
     </div>
-    <h2>استعراض الفاتورة الإلكترونية</h2>
-    <div class="recovery-guide">
-      <strong>تعليمات استعادة الفاتورة:</strong> للبحث عن فاتورتك، انسخ كود الفاتورة المرسل إليك، ثم الصقه في خانة <strong>البحث عن الفاتورة</strong> أدناه واضغط على زر <strong>بحث واستعراض الفاتورة</strong>.
-    </div>
-    <input type="text" id="manualCodeInput" class="code-input" placeholder="الصق كود الفاتورة هنا مثل CIS-XXXXXX" onkeydown="if(event.key==='Enter') fetchClientInvoice(this.value)" />
-    <button type="button" class="btn btn-gold" style="width:100%;" onclick="fetchClientInvoice(document.getElementById('manualCodeInput').value)">🔎 بحث واستعراض الفاتورة</button>
+    <a class="recovery-link-btn" id="searchPageLink" href="search.html">صفحة استرجاع الفاتورة</a>
   </div>
 
   <!-- ورقة الفاتورة A4 المنظمة -->
@@ -810,15 +753,6 @@
       `;
     }
 
-    function toggleSearchBox() {
-      const box = document.getElementById('codeEntryCard');
-      const isVisible = box.style.display === 'block';
-      box.style.display = isVisible ? 'none' : 'block';
-      if (!isVisible) {
-        document.getElementById('manualCodeInput').focus();
-      }
-    }
-
     function copyCode() {
       if (!loadedCode) return;
       navigator.clipboard.writeText(loadedCode);
@@ -837,6 +771,9 @@
       loadedCode = data.code || '';
       document.getElementById('displayCode').textContent = loadedCode;
       document.getElementById('sheetDownloadCode').textContent = loadedCode;
+      document.getElementById('noticeCodeText').textContent = loadedCode;
+      document.getElementById('searchPageLink').href = `search.html?code=${encodeURIComponent(loadedCode)}`;
+
       document.getElementById('invoiceNo').textContent = data.invoice_no || '';
       document.getElementById('invoiceDate').textContent = data.invoice_date || '';
       document.getElementById('clientName').textContent = data.client_name || '';
@@ -899,14 +836,17 @@
         });
       }
 
-      document.getElementById('codeEntryCard').style.display = 'none';
       document.getElementById('clientBar').style.display = 'flex';
+      document.getElementById('recoveryNotice').style.display = 'flex';
       document.getElementById('invoiceSheet').style.display = 'flex';
     }
 
     async function fetchClientInvoice(rawCode) {
       const code = String(rawCode || '').trim().toUpperCase();
-      if (!code) return alert('يرجى إدخال كود الفاتورة أولاً.');
+      if (!code) {
+        window.location.replace('search.html');
+        return;
+      }
 
       try {
         const res = await fetch(`${SUPABASE_URL}/rest/v1/invoices?code=eq.${encodeURIComponent(code)}&select=*`, {
@@ -922,21 +862,15 @@
             return;
           }
         }
-        alert('كود الفاتورة غير صحيح أو غير موجود.');
-        document.getElementById('codeEntryCard').style.display = 'block';
+        window.location.replace(`search.html?code=${encodeURIComponent(code)}`);
       } catch (e) {
         alert('تعذر الاتصال بالخادم، يرجى المحاولة مرة أخرى.');
       }
     }
 
     window.addEventListener('load', () => {
-      const params = new URLSearchParams(window.location.search);
-      const code = params.get('code');
-      if (code) {
-        fetchClientInvoice(code);
-      } else {
-        document.getElementById('codeEntryCard').style.display = 'block';
-      }
+      const code = new URLSearchParams(window.location.search).get('code');
+      fetchClientInvoice(code);
     });
   </script>
 </body>
