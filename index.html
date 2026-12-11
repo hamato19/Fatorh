@@ -162,6 +162,15 @@
       user-select: all;
     }
 
+    .cloud-status {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: #FFFFFF;
+      border: 1px solid #A6DEC0;
+    }
+
     /* شريط تبديل فرد / مؤسسة */
     .mode-bar {
       display: flex;
@@ -801,7 +810,10 @@
 
     <!-- شريط كود التحميل بعد الحفظ -->
     <div class="code-banner" id="codeBanner">
-      <span>✅ كود الفاتورة: <span class="code-chip" id="generatedCodeText">---</span></span>
+      <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+        <span>✅ كود الفاتورة: <span class="code-chip" id="generatedCodeText">---</span></span>
+        <span class="cloud-status" id="cloudSyncStatus">☁️ متصل بالسحابة</span>
+      </div>
       <div style="display:flex; gap:6px; flex-wrap:wrap;">
         <button type="button" class="btn btn-outline" onclick="copyInvoiceCode()">🔑 نسخ الكود</button>
         <button type="button" class="btn btn-outline" onclick="copyShareLink()">🔗 نسخ الرابط</button>
@@ -835,7 +847,6 @@
       <!-- الترويسة المرتبة -->
       <header class="header-row">
         <div class="brand-identity">
-          <!-- شعار خدمات الإنترنت الشاملة المرفق (ضع الصورة باسم logo.png في نفس المجلد) -->
           <div class="brand-logo-box" id="brandLogoContainer">
             <img src="logo.png" alt="شعار خدمات الإنترنت الشاملة" onerror="renderFallbackLogo(this)" />
           </div>
@@ -980,15 +991,14 @@
   </main>
 
   <script>
-    // (اختياري) ضع بيانات Supabase هنا للمزامنة السحابية بين الأجهزة
-    const SUPABASE_URL = 'https://YOUR_PROJECT_ID.supabase.co';
-    const SUPABASE_ANON_KEY = 'YOUR_SUPABASE_ANON_KEY';
+    // بيانات الربط السحابي لمشروع hamato19 على Supabase
+    const SUPABASE_URL = 'https://wemleluyuhppcijbtwbc.supabase.co';
+    const SUPABASE_ANON_KEY = 'sb_publishable_6a836z-EXqkPiNgEhgC2_w_tgBcIJ_O';
     const STORAGE_PREFIX = 'cis_invoice_';
 
     let clientType = 'indiv';
     let currentDownloadCode = '';
 
-    // شعار بديل تلقائي إذا لم يُرفع ملف logo.png بعد
     function renderFallbackLogo(imgEl) {
       const box = imgEl.parentElement;
       box.innerHTML = `
@@ -1030,7 +1040,6 @@
       return digits;
     }
 
-    // ترميز بيانات الفاتورة داخل الرابط ليعمل الاسترجاع على أي جهاز فوراً
     function encodePayloadToBase64(obj) {
       const json = JSON.stringify(obj);
       return btoa(unescape(encodeURIComponent(json)));
@@ -1125,9 +1134,9 @@
       return url.toString();
     }
 
-    function sendInvoiceWhatsApp() {
+    async function sendInvoiceWhatsApp() {
       if (!currentDownloadCode) {
-        issueAndSaveInvoice(true);
+        await issueAndSaveInvoice(true);
       } else {
         recalc();
       }
@@ -1281,9 +1290,23 @@
       container.appendChild(img);
     }
 
-    // إصدار كود الفاتورة فوراً وحفظها محلياً + في الرابط + في Supabase (إن وُجد)
+    function getSupabaseHeaders(withUpsert = false) {
+      const headers = {
+        'apikey': SUPABASE_ANON_KEY,
+        'Content-Type': 'application/json'
+      };
+      if (SUPABASE_ANON_KEY.startsWith('eyJ')) {
+        headers['Authorization'] = `Bearer ${SUPABASE_ANON_KEY}`;
+      }
+      if (withUpsert) {
+        headers['Prefer'] = 'resolution=merge-duplicates';
+      }
+      return headers;
+    }
+
     async function issueAndSaveInvoice(silent = false) {
       const btn = document.getElementById('btnSaveCloud');
+      const statusBadge = document.getElementById('cloudSyncStatus');
       btn.disabled = true;
       btn.textContent = '⏳ جاري الإصدار...';
 
@@ -1294,32 +1317,37 @@
 
         const record = collectInvoiceRecord();
 
-        // 1) حفظ فوري في ذاكرة الجهاز/التطبيق
+        // 1) حفظ فوري في ذاكرة الجهاز المحلية
         localStorage.setItem(STORAGE_PREFIX + currentDownloadCode, JSON.stringify(record));
 
-        // 2) تحديث رابط الصفحة بالكود والبيانات المشفرة
+        // 2) تحديث الرابط بالكود والبيانات
         const shareUrl = getShareUrl();
         window.history.replaceState({}, '', shareUrl);
 
-        // 3) إظهار الكود داخل الفاتورة وفي أعلى الشاشة فوراً
+        // 3) إظهار الكود في البانر والفاتورة
         document.getElementById('generatedCodeText').textContent = currentDownloadCode;
         document.getElementById('sheetDownloadCode').textContent = currentDownloadCode;
         document.getElementById('codeBanner').classList.add('show');
         updateQR();
 
-        // 4) مزامنة اختيارية مع Supabase إذا تم إدخال بيانات المشروع
-        const isSupabaseConfigured = SUPABASE_URL && !SUPABASE_URL.includes('YOUR_PROJECT_ID');
-        if (isSupabaseConfigured) {
-          await fetch(`${SUPABASE_URL}/rest/v1/invoices?on_conflict=code`, {
+        // 4) المزامنة مع قاعدة بيانات Supabase
+        statusBadge.textContent = '⏳ جاري الحفظ في السحابة...';
+        try {
+          const res = await fetch(`${SUPABASE_URL}/rest/v1/invoices?on_conflict=code`, {
             method: 'POST',
-            headers: {
-              'apikey': SUPABASE_ANON_KEY,
-              'Authorization': `Bearer ${SUPABASE_ANON_KEY}`,
-              'Content-Type': 'application/json',
-              'Prefer': 'resolution=merge-duplicates'
-            },
+            headers: getSupabaseHeaders(true),
             body: JSON.stringify(record)
-          }).catch(() => {});
+          });
+
+          if (res.ok) {
+            statusBadge.textContent = '☁️ محفوظ في السحابة';
+          } else {
+            const errText = await res.text();
+            console.warn('Supabase error:', errText);
+            statusBadge.textContent = '📱 محفوظ محلياً (تحقق من السحابة)';
+          }
+        } catch (cloudErr) {
+          statusBadge.textContent = '📱 محفوظ محلياً (لا يوجد اتصال)';
         }
 
         if (!silent) {
@@ -1340,31 +1368,31 @@
       btn.textContent = '⏳ جاري الجلب...';
 
       try {
-        // 1) البحث أولاً في ذاكرة الجهاز المحلية
+        // 1) جلب الفاتورة من Supabase أولاً لضمان أحدث نسخة سحابية
+        try {
+          const res = await fetch(`${SUPABASE_URL}/rest/v1/invoices?code=eq.${encodeURIComponent(code)}&select=*`, {
+            headers: getSupabaseHeaders(false)
+          });
+          if (res.ok) {
+            const rows = await res.json();
+            if (rows && rows.length) {
+              applyInvoiceData(rows[0]);
+              localStorage.setItem(STORAGE_PREFIX + code, JSON.stringify(rows[0]));
+              document.getElementById('cloudSyncStatus').textContent = '☁️ مسترجع من السحابة';
+              return;
+            }
+          }
+        } catch (cloudErr) {}
+
+        // 2) البحث في ذاكرة الجهاز المحلية كخيار احتياطي
         const localRaw = localStorage.getItem(STORAGE_PREFIX + code);
         if (localRaw) {
           applyInvoiceData(JSON.parse(localRaw));
+          document.getElementById('cloudSyncStatus').textContent = '📱 مسترجع من الجهاز';
           return;
         }
 
-        // 2) البحث في Supabase إذا كان مفعّلاً
-        const isSupabaseConfigured = SUPABASE_URL && !SUPABASE_URL.includes('YOUR_PROJECT_ID');
-        if (isSupabaseConfigured) {
-          const res = await fetch(`${SUPABASE_URL}/rest/v1/invoices?code=eq.${encodeURIComponent(code)}&select=*`, {
-            headers: {
-              'apikey': SUPABASE_ANON_KEY,
-              'Authorization': `Bearer ${SUPABASE_ANON_KEY}`
-            }
-          });
-          const rows = await res.json();
-          if (rows && rows.length) {
-            applyInvoiceData(rows[0]);
-            localStorage.setItem(STORAGE_PREFIX + code, JSON.stringify(rows[0]));
-            return;
-          }
-        }
-
-        alert('لم يتم العثور على فاتورة محفوظة بهذا الكود على هذا الجهاز: ' + code);
+        alert('لم يتم العثور على فاتورة محفوظة بهذا الكود: ' + code);
       } catch (e) {
         alert('حدث خطأ أثناء استرجاع الفاتورة.');
       } finally {
