@@ -176,7 +176,7 @@
     .toolbar-title-wrap { display: flex; flex-direction: column; gap: 2px; }
     .toolbar-title { font-size: 15px; font-weight: 800; color: var(--purple-dark); line-height: 1.3; }
     .toolbar-sub { font-size: 11.5px; color: var(--text-muted); font-weight: 600; }
-    .toolbar-badge-group { display: flex; align-items: center; gap: 6px; }
+    .toolbar-badge-group { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
 
     .toolbar-badge {
       background: linear-gradient(135deg, var(--purple-dark), var(--purple-deep));
@@ -330,6 +330,8 @@
     .btn-outline:hover { background: #EFEBF8; }
     .btn-lock { background: #FEF2F2; color: #991B1B; border: 1px solid #FECACA; padding: 4px 10px; font-size: 11px; }
     .btn-lock:hover { background: #FEE2E2; }
+    .btn-unlock-cloud { background: var(--success-bg); color: var(--success-text); border: 1px solid #A6DEC0; padding: 4px 10px; font-size: 11px; }
+    .btn-unlock-cloud:hover { filter: brightness(0.96); }
 
     @media screen and (max-width: 680px) {
       .toolbar-actions { grid-template-columns: repeat(2, 1fr); }
@@ -536,20 +538,20 @@
       <p>لا توجد لك صلاحية فتح هذه الصفحة باستثناء الأدمن المعتمد</p>
 
       <div class="access-denied-banner" id="accessDeniedBanner">
-        لا توجد لك صلاحية فتح الصفحة باستثناء الأدمن. تم إغلاق حقل كلمة المرور فوراً لمحاولة دخول غير مصرح بها.
+        لا توجد لك صلاحية فتح الصفحة باستثناء الأدمن. تم إغلاق حقل كلمة المرور على الخادم لمحاولة دخول غير مصرح بها.
       </div>
 
       <div class="login-field-group">
         <label for="adminEmailInput">حساب الأدمن</label>
-        <input type="email" id="adminEmailInput" class="admin-pin-input" placeholder="admin@example.com" autocomplete="email" onkeydown="if(event.key==='Enter') document.getElementById('adminPassInput').focus()" />
+        <input type="email" id="adminEmailInput" class="admin-pin-input" placeholder="admin@example.com" autocomplete="email" disabled onkeydown="if(event.key==='Enter') document.getElementById('adminPassInput').focus()" />
       </div>
 
       <div class="login-field-group">
         <label for="adminPassInput">كلمة المرور</label>
-        <input type="password" id="adminPassInput" class="admin-pin-input" placeholder="••••••••" autocomplete="current-password" onkeydown="if(event.key==='Enter') attemptAdminLogin()" />
+        <input type="password" id="adminPassInput" class="admin-pin-input" placeholder="جاري التحقق من حالة الأمان..." autocomplete="current-password" disabled onkeydown="if(event.key==='Enter') attemptAdminLogin()" />
       </div>
 
-      <button type="button" id="btnAdminLogin" class="btn btn-primary" style="width:100%; margin-top:4px; padding:10px;" onclick="attemptAdminLogin()">دخول لوحة الإدارة</button>
+      <button type="button" id="btnAdminLogin" class="btn btn-primary" style="width:100%; margin-top:4px; padding:10px;" disabled onclick="attemptAdminLogin()">جاري التحقق...</button>
     </div>
   </div>
 
@@ -559,13 +561,13 @@
     const SUPABASE_URL = 'https://wemleluyuhppcijbtwbc.supabase.co';
     const SUPABASE_ANON_KEY = 'sb_publishable_6a836z-EXqkPiNgEhgC2_w_tgBcIJ_O';
     const ALERT_TARGET = 'm0508928219@gmail.com';
-    const LOCKOUT_KEY = 'cis_admin_hard_lock_v1';
-    const SESSION_KEY = 'cis_admin_session_v1';
+    const SESSION_KEY = 'cis_admin_session_v2';
     const STORAGE_PREFIX = 'cis_invoice_';
 
     let clientType = 'indiv';
     let currentDownloadCode = '';
     let activeAccessToken = '';
+    let isServerLocked = false;
 
     function handleLogoFallback(imgEl) {
       if (!imgEl.dataset.triedPng) {
@@ -605,12 +607,8 @@
       } catch (e) {}
     }
 
-    function triggerImmediateLockout(shouldNotify = true) {
-      localStorage.setItem(LOCKOUT_KEY, JSON.stringify({
-        locked: true,
-        at: Date.now()
-      }));
-
+    function applyLockUI() {
+      isServerLocked = true;
       const passInput = document.getElementById('adminPassInput');
       const emailInput = document.getElementById('adminEmailInput');
       const loginBtn = document.getElementById('btnAdminLogin');
@@ -627,20 +625,116 @@
       }
       if (loginBtn) {
         loginBtn.disabled = true;
-        loginBtn.textContent = 'تم قفل الدخول';
+        loginBtn.textContent = 'مغلق — للأدمن فقط';
       }
       if (banner) {
         banner.style.display = 'block';
       }
+    }
 
-      if (shouldNotify) {
-        sendSecurityAlertEmail();
+    function enableLoginUI() {
+      isServerLocked = false;
+      const passInput = document.getElementById('adminPassInput');
+      const emailInput = document.getElementById('adminEmailInput');
+      const loginBtn = document.getElementById('btnAdminLogin');
+      const banner = document.getElementById('accessDeniedBanner');
+
+      if (emailInput) emailInput.disabled = false;
+      if (passInput) {
+        passInput.disabled = false;
+        passInput.placeholder = '••••••••';
+      }
+      if (loginBtn) {
+        loginBtn.disabled = false;
+        loginBtn.textContent = 'دخول لوحة الإدارة';
+      }
+      if (banner) {
+        banner.style.display = 'none';
+      }
+    }
+
+    // قراءة حالة القفل الحقيقية من قاعدة بيانات Supabase
+    async function fetchServerLockState() {
+      try {
+        const res = await fetch(`${SUPABASE_URL}/rest/v1/admin_security_lock?id=eq.main_admin&select=is_locked`, {
+          headers: {
+            'apikey': SUPABASE_ANON_KEY,
+            'Content-Type': 'application/json'
+          }
+        });
+        if (res.ok) {
+          const rows = await res.json();
+          if (rows && rows.length) {
+            return Boolean(rows[0].is_locked);
+          }
+        }
+      } catch (e) {}
+      return false;
+    }
+
+    // تفعيل القفل على الخادم بحيث لا يُفك بمسح الكاش أو تغيير المتصفح
+    async function triggerServerLockout() {
+      applyLockUI();
+      sendSecurityAlertEmail();
+
+      try {
+        await fetch(`${SUPABASE_URL}/rest/v1/admin_security_lock?id=eq.main_admin`, {
+          method: 'PATCH',
+          headers: {
+            'apikey': SUPABASE_ANON_KEY,
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({
+            is_locked: true,
+            locked_at: new Date().toISOString()
+          })
+        });
+      } catch (e) {}
+    }
+
+    // فك القفل على الخادم (متاح للأدمن المصادق عليه فقط عبر RLS)
+    async function unlockServerSecurityLock() {
+      if (!activeAccessToken) return;
+      const btn = document.getElementById('btnUnlockServer');
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = 'جاري فك القفل...';
+      }
+
+      try {
+        const res = await fetch(`${SUPABASE_URL}/rest/v1/admin_security_lock?id=eq.main_admin`, {
+          method: 'PATCH',
+          headers: {
+            'apikey': SUPABASE_ANON_KEY,
+            'Authorization': `Bearer ${activeAccessToken}`,
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({
+            is_locked: false,
+            locked_at: null
+          })
+        });
+
+        if (res.ok) {
+          isServerLocked = false;
+          alert('تم فك قفل النظام على الخادم بنجاح.');
+        } else {
+          alert('تعذر تحديث حالة القفل في قاعدة البيانات، تأكد من تنفيذ سياسات RLS.');
+        }
+      } catch (e) {
+        alert('حدث خطأ في الاتصال بالخادم.');
+      } finally {
+        if (btn) {
+          btn.disabled = false;
+          btn.textContent = 'فك قفل النظام';
+        }
       }
     }
 
     async function attemptAdminLogin() {
-      if (localStorage.getItem(LOCKOUT_KEY)) {
-        triggerImmediateLockout(false);
+      const lockedNow = await fetchServerLockState();
+      if (lockedNow || isServerLocked) {
+        applyLockUI();
         return;
       }
 
@@ -679,7 +773,8 @@
           return;
         }
 
-        triggerImmediateLockout(true);
+        // من أول محاولة خاطئة: تفعيل القفل في قاعدة البيانات وإرسال رسالة البريد
+        await triggerServerLockout();
       } catch (err) {
         loginBtn.disabled = false;
         loginBtn.textContent = 'دخول لوحة الإدارة';
@@ -687,48 +782,51 @@
       }
     }
 
-    async function verifyExistingSession() {
-      if (localStorage.getItem(LOCKOUT_KEY)) {
-        triggerImmediateLockout(false);
-        return;
+    async function initSecurityGate() {
+      const raw = sessionStorage.getItem(SESSION_KEY);
+      if (raw) {
+        try {
+          const parsed = JSON.parse(raw);
+          if (parsed.access_token) {
+            const res = await fetch(`${SUPABASE_URL}/auth/v1/user`, {
+              headers: {
+                'apikey': SUPABASE_ANON_KEY,
+                'Authorization': `Bearer ${parsed.access_token}`
+              }
+            });
+            if (res.ok) {
+              const user = await res.json();
+              if (user && user.id) {
+                activeAccessToken = parsed.access_token;
+                mountProtectedAdminApp();
+                return;
+              }
+            }
+          }
+        } catch (e) {}
+        sessionStorage.removeItem(SESSION_KEY);
       }
 
-      const raw = sessionStorage.getItem(SESSION_KEY);
-      if (!raw) return;
-
-      try {
-        const parsed = JSON.parse(raw);
-        if (!parsed.access_token) return;
-
-        const res = await fetch(`${SUPABASE_URL}/auth/v1/user`, {
-          headers: {
-            'apikey': SUPABASE_ANON_KEY,
-            'Authorization': `Bearer ${parsed.access_token}`
-          }
-        });
-
-        if (res.ok) {
-          const user = await res.json();
-          if (user && user.id) {
-            activeAccessToken = parsed.access_token;
-            mountProtectedAdminApp();
-            return;
-          }
-        }
-      } catch (e) {}
-
-      sessionStorage.removeItem(SESSION_KEY);
+      const lockedOnServer = await fetchServerLockState();
+      if (lockedOnServer) {
+        applyLockUI();
+      } else {
+        enableLoginUI();
+      }
     }
 
-    function lockAdmin() {
+    async function lockAdmin() {
       activeAccessToken = '';
       sessionStorage.removeItem(SESSION_KEY);
       document.getElementById('appMount').innerHTML = '';
       document.body.classList.remove('authenticated');
       document.getElementById('adminLockOverlay').style.display = 'flex';
-      const passInput = document.getElementById('adminPassInput');
-      if (passInput && !localStorage.getItem(LOCKOUT_KEY)) {
-        passInput.value = '';
+
+      const lockedOnServer = await fetchServerLockState();
+      if (lockedOnServer) {
+        applyLockUI();
+      } else {
+        enableLoginUI();
       }
     }
 
@@ -745,6 +843,7 @@
             </div>
             <div class="toolbar-badge-group">
               <span class="toolbar-badge">SERVERNET</span>
+              <button type="button" id="btnUnlockServer" class="btn btn-unlock-cloud" onclick="unlockServerSecurityLock()" title="إلغاء القفل الأمني على الخادم">فك قفل النظام</button>
               <button type="button" class="btn btn-lock" onclick="lockAdmin()" title="قفل الجلسة">قفل الجلسة</button>
             </div>
           </div>
@@ -1305,7 +1404,7 @@
     }
 
     window.addEventListener('load', () => {
-      verifyExistingSession();
+      initSecurityGate();
     });
   </script>
 </body>
