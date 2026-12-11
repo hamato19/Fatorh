@@ -7,7 +7,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="فواتير الإنترنت الشاملة" />
-  <title>فاتورة مبيعات — خدمات الإنترنت الشاملة (PWA)</title>
+  <title>فاتورة مبيعات — خدمات الإنترنت الشاملة (الإدارة)</title>
   <link rel="manifest" href="manifest.json" />
   <link rel="icon" type="image/png" href="logo.png" />
   <link rel="apple-touch-icon" href="logo.png" />
@@ -47,6 +47,120 @@
       flex-direction: column;
       align-items: center;
       padding: 14px 10px 44px;
+    }
+
+    /* إخفاء الموقع بالكامل قبل تسجيل الدخول */
+    #protectedApp {
+      display: none;
+      width: 100%;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    body.authenticated #protectedApp {
+      display: flex;
+    }
+
+    body.authenticated #adminLockOverlay {
+      display: none !important;
+    }
+
+    /* شاشة قفل الموقع الكامل */
+    .admin-lock-overlay {
+      position: fixed;
+      inset: 0;
+      background: radial-gradient(circle at top right, #4A1D7A, #1C0833 80%);
+      z-index: 9999;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .admin-lock-box {
+      background: #FFFFFF;
+      border: 2px solid var(--gold);
+      border-radius: 18px;
+      padding: 26px 22px;
+      width: 100%;
+      max-width: 380px;
+      text-align: center;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.45);
+    }
+
+    .lock-logo {
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      margin: 0 auto 12px;
+      background: radial-gradient(circle at 30% 30%, #4A1D7A, #1B0933);
+      border: 2px solid var(--gold);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .lock-logo img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .admin-lock-box h2 {
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--purple-dark);
+      margin-bottom: 4px;
+    }
+
+    .admin-lock-box p {
+      font-size: 12.5px;
+      color: var(--text-muted);
+      margin-bottom: 16px;
+    }
+
+    .login-field-group {
+      text-align: right;
+      margin-bottom: 11px;
+    }
+
+    .login-field-group label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--purple-dark);
+      margin-bottom: 4px;
+    }
+
+    .admin-pin-input {
+      width: 100%;
+      font-family: 'Cairo', sans-serif;
+      font-size: 14.5px;
+      font-weight: 700;
+      padding: 9px 12px;
+      border: 1.5px solid var(--border-soft);
+      border-radius: 10px;
+      text-align: center;
+      direction: ltr;
+      transition: border-color 0.2s;
+    }
+
+    .admin-pin-input:focus {
+      outline: none;
+      border-color: var(--purple-dark);
+    }
+
+    .login-error {
+      display: none;
+      color: #B91C1C;
+      background: #FEF2F2;
+      border: 1px solid #FECACA;
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 10px;
     }
 
     /* القائمة العلوية المرتبة للجوال والكمبيوتر */
@@ -89,6 +203,12 @@
       font-size: 11.5px;
       color: var(--text-muted);
       font-weight: 600;
+    }
+
+    .toolbar-badge-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
     }
 
     .toolbar-badge {
@@ -277,6 +397,15 @@
     }
     .btn-outline:hover { background: #EFEBF8; }
 
+    .btn-lock {
+      background: #FEF2F2;
+      color: #991B1B;
+      border: 1px solid #FECACA;
+      padding: 4px 10px;
+      font-size: 11px;
+    }
+    .btn-lock:hover { background: #FEE2E2; }
+
     #installBtn {
       display: none;
       grid-column: 1 / -1;
@@ -350,7 +479,6 @@
       flex: 1;
     }
 
-    /* إطار الشعار الدائري المرفق */
     .brand-logo-box {
       width: 72px;
       height: 72px;
@@ -709,13 +837,13 @@
       margin-top: 10px;
       padding-top: 8px;
       border-top: 1.5px solid var(--gold-border);
+      line-height: 1.7;
     }
 
     .footer-note strong {
       color: var(--purple-dark);
     }
 
-    /* التجاوب للشاشة فقط حتى لا يتأثر تنسيق الطباعة A4 على الجوال */
     @media screen and (max-width: 820px) {
       .invoice-sheet {
         width: 100%;
@@ -757,8 +885,12 @@
         margin: 0 !important;
       }
       .app-toolbar,
+      .admin-lock-overlay,
       .no-print {
         display: none !important;
+      }
+      #protectedApp {
+        display: flex !important;
       }
       .invoice-sheet {
         width: 198mm !important;
@@ -792,205 +924,241 @@
 </head>
 <body class="mode-indiv">
 
-  <!-- القائمة العلوية -->
-  <div class="app-toolbar no-print">
-    <div class="toolbar-top-row">
-      <div class="toolbar-title-wrap">
-        <span class="toolbar-title">خدمات الإنترنت الشاملة — نظام الفواتير</span>
-        <span class="toolbar-sub">وثيقة عمل حر • غير خاضعة لضريبة القيمة المضافة • للتواصل: 0508928219</span>
+  <!-- قفل حماية الموقع بالكامل باسم مستخدم وكلمة مرور -->
+  <div class="admin-lock-overlay" id="adminLockOverlay">
+    <div class="admin-lock-box">
+      <div class="lock-logo">
+        <img src="logo.png" alt="شعار خدمات الإنترنت الشاملة" onerror="renderFallbackLogo(this)" />
       </div>
-      <span class="toolbar-badge">SERVERNET</span>
-    </div>
+      <h2>🔐 بوابة خدمات الإنترنت الشاملة</h2>
+      <p>النظام محمي — يرجى إدخال اسم المستخدم وكلمة المرور للدخول</p>
 
-    <!-- استرجاع فاتورة بالكود الخاص -->
-    <div class="lookup-bar">
-      <input type="text" id="lookupCodeInput" class="lookup-input" placeholder="أدخل كود الفاتورة مثل CIS-8492A1" />
-      <button type="button" class="btn btn-primary" id="btnFetchInvoice" onclick="loadInvoiceByCode()">🔍 استرجاع وتحميل</button>
-    </div>
+      <div class="login-error" id="loginErrorMsg">اسم المستخدم أو كلمة المرور غير صحيحة</div>
 
-    <!-- شريط كود التحميل بعد الحفظ -->
-    <div class="code-banner" id="codeBanner">
-      <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-        <span>✅ كود الفاتورة: <span class="code-chip" id="generatedCodeText">---</span></span>
-        <span class="cloud-status" id="cloudSyncStatus">☁️ متصل بالسحابة</span>
+      <div class="login-field-group">
+        <label for="adminUserInput">اسم المستخدم</label>
+        <input type="text" id="adminUserInput" class="admin-pin-input" placeholder="Username" autocomplete="username" onkeydown="if(event.key==='Enter') document.getElementById('adminPassInput').focus()" />
       </div>
-      <div style="display:flex; gap:6px; flex-wrap:wrap;">
-        <button type="button" class="btn btn-outline" onclick="copyInvoiceCode()">🔑 نسخ الكود</button>
-        <button type="button" class="btn btn-outline" onclick="copyShareLink()">🔗 نسخ الرابط</button>
-        <button type="button" class="btn btn-whatsapp" onclick="sendInvoiceWhatsApp()">💬 إرسال واتساب</button>
-        <button type="button" class="btn btn-primary" onclick="window.print()">⬇️ PDF</button>
-      </div>
-    </div>
 
-    <!-- تبديل صفة العميل -->
-    <div class="mode-bar">
-      <span class="mode-label">صفة العميل:</span>
-      <div class="mode-switcher" role="group" aria-label="صفة العميل">
-        <button type="button" class="mode-btn active" id="btnIndiv" onclick="setClientType('indiv')">👤 فرد</button>
-        <button type="button" class="mode-btn" id="btnOrg" onclick="setClientType('org')">🏢 مؤسسة / شركة</button>
+      <div class="login-field-group">
+        <label for="adminPassInput">كلمة المرور</label>
+        <input type="password" id="adminPassInput" class="admin-pin-input" placeholder="••••••••" autocomplete="current-password" onkeydown="if(event.key==='Enter') unlockAdmin()" />
       </div>
-    </div>
 
-    <div class="toolbar-actions">
-      <button id="installBtn" class="btn">📲 تثبيت التطبيق</button>
-      <button class="btn btn-outline" onclick="addRow()">+ خدمة</button>
-      <button class="btn btn-gold" id="btnSaveCloud" onclick="issueAndSaveInvoice()">🔑 إصدار كود وحفظ</button>
-      <button class="btn btn-whatsapp" onclick="sendInvoiceWhatsApp()">💬 واتساب</button>
-      <button class="btn btn-outline" onclick="newInvoice()">🆕 جديدة</button>
-      <button class="btn btn-primary" onclick="window.print()">🖨️ PDF</button>
+      <button type="button" class="btn btn-primary" style="width:100%; margin-top:4px; padding:10px;" onclick="unlockAdmin()">دخول النظام</button>
     </div>
   </div>
 
-  <!-- ورقة الفاتورة بهوية خدمات الإنترنت الشاملة -->
-  <main class="invoice-sheet" id="invoiceSheet">
-    <div>
-      <!-- الترويسة المرتبة -->
-      <header class="header-row">
-        <div class="brand-identity">
-          <div class="brand-logo-box" id="brandLogoContainer">
-            <img src="logo.png" alt="شعار خدمات الإنترنت الشاملة" onerror="renderFallbackLogo(this)" />
-          </div>
+  <!-- محتوى الموقع المحمي (لا يظهر إلا بعد تسجيل الدخول) -->
+  <div id="protectedApp">
+    <!-- القائمة العلوية -->
+    <div class="app-toolbar no-print">
+      <div class="toolbar-top-row">
+        <div class="toolbar-title-wrap">
+          <span class="toolbar-title">خدمات الإنترنت الشاملة — نظام الفواتير</span>
+          <span class="toolbar-sub">وثيقة عمل حر • غير خاضعة لضريبة القيمة المضافة • للتواصل: 0508928219</span>
+        </div>
+        <div class="toolbar-badge-group">
+          <span class="toolbar-badge">SERVERNET</span>
+          <button type="button" class="btn btn-lock" onclick="lockAdmin()" title="قفل الجلسة">🔒 قفل</button>
+        </div>
+      </div>
 
-          <div class="issuer-block">
-            <h1 contenteditable="true" id="brandName" oninput="updateQR()">خدمات الإنترنت الشاملة</h1>
-            <div class="issuer-subtitle" contenteditable="true" id="brandTagline">حلولك الرقمية الكاملة — تطوير مواقع ومتاجر وأنظمة ذكية</div>
-            <div class="issuer-meta">
-              <div>وثيقة عمل حر: <strong contenteditable="true" id="freelanceId" oninput="updateQR()">FL-774134270</strong> | جوال: <strong dir="ltr" contenteditable="true" id="brandPhone" oninput="updateQR()">0508928219</strong> | <span contenteditable="true" id="brandAddress">جدة</span></div>
-              <span class="non-vat-tag">فاتورة عمل حر — غير خاضعة لضريبة القيمة المضافة</span>
-            </div>
-          </div>
-        </div>
+      <!-- استرجاع فاتورة بالكود الخاص -->
+      <div class="lookup-bar">
+        <input type="text" id="lookupCodeInput" class="lookup-input" placeholder="أدخل كود الفاتورة مثل CIS-8492A1" />
+        <button type="button" class="btn btn-primary" id="btnFetchInvoice" onclick="loadInvoiceByCode()">🔍 استرجاع وتحميل</button>
+      </div>
 
-        <div class="invoice-title-block">
-          <div class="invoice-title-head">
-            <h2>فاتورة مبيعات</h2>
-            <span class="invoice-type-tag" id="invoiceSubTag">عميل فرد</span>
-          </div>
-          <table class="invoice-meta-table">
-            <tr>
-              <td class="label">رقم الفاتورة:</td>
-              <td class="val" contenteditable="true" id="invoiceNo" oninput="updateQR()">INV-2026-001</td>
-            </tr>
-            <tr>
-              <td class="label">تاريخ الإصدار:</td>
-              <td class="val" contenteditable="true" id="invoiceDate" oninput="updateQR()">2026/12/11</td>
-            </tr>
-            <tr>
-              <td class="label">كود التحميل:</td>
-              <td class="val" id="sheetDownloadCode">اضغط إصدار كود</td>
-            </tr>
-          </table>
+      <!-- شريط كود التحميل بعد الحفظ -->
+      <div class="code-banner" id="codeBanner">
+        <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+          <span>✅ كود الفاتورة: <span class="code-chip" id="generatedCodeText">---</span></span>
+          <span class="cloud-status" id="cloudSyncStatus">☁️ متصل بالسحابة</span>
         </div>
-      </header>
+        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+          <button type="button" class="btn btn-outline" onclick="copyInvoiceCode()">🔑 نسخ الكود</button>
+          <button type="button" class="btn btn-outline" onclick="copyClientPortalLink()">🔗 نسخ رابط العميل</button>
+          <button type="button" class="btn btn-whatsapp" onclick="sendInvoiceWhatsApp()">💬 إرسال واتساب</button>
+          <button type="button" class="btn btn-primary" onclick="window.print()">⬇️ PDF</button>
+        </div>
+      </div>
 
-      <!-- بطاقتا البيانات -->
-      <section class="cards-grid">
-        <div class="info-card">
-          <h3 id="clientCardTitle">بيانات العميل</h3>
-          <div class="card-row">
-            <span class="k" id="clientNameLabel">اسم العميل:</span>
-            <span class="v" contenteditable="true" id="clientName" oninput="updateQR()">MOHAMMED MASRI</span>
-          </div>
-          <div class="card-row org-only">
-            <span class="k">السجل التجاري للمؤسسة:</span>
-            <span class="v" dir="ltr" contenteditable="true" id="clientCr">4030123456</span>
-          </div>
-          <div class="card-row org-only">
-            <span class="k">الرقم الضريبي للمؤسسة:</span>
-            <span class="v" dir="ltr" contenteditable="true" id="clientVat">310000000000003</span>
-          </div>
-          <div class="card-row">
-            <span class="k">رقم الجوال:</span>
-            <span class="v" dir="ltr" contenteditable="true" id="clientPhone">0546666070</span>
-          </div>
-          <div class="card-row">
-            <span class="k">المدينة / العنوان:</span>
-            <span class="v" contenteditable="true" id="clientCity">جدة</span>
-          </div>
+      <!-- تبديل صفة العميل -->
+      <div class="mode-bar">
+        <span class="mode-label">صفة العميل:</span>
+        <div class="mode-switcher" role="group" aria-label="صفة العميل">
+          <button type="button" class="mode-btn active" id="btnIndiv" onclick="setClientType('indiv')">👤 فرد</button>
+          <button type="button" class="mode-btn" id="btnOrg" onclick="setClientType('org')">🏢 مؤسسة / شركة</button>
         </div>
+      </div>
 
-        <div class="info-card">
-          <h3>تفاصيل السداد</h3>
-          <div class="card-row">
-            <span class="k">طريقة الدفع:</span>
-            <span class="v" contenteditable="true" id="payMethod">تحويل بنكي</span>
-          </div>
-          <div class="card-row">
-            <span class="k">موعد سداد المتبقي:</span>
-            <span class="v" contenteditable="true" id="dueNote">عند تسليم الدومين و إكمال الموقع</span>
-          </div>
-          <div class="card-row">
-            <span class="k">حالة الدفع:</span>
-            <span class="status-pill" id="statusBadge" onclick="toggleStatus()" title="اضغط لتبديل الحالة">مدفوع جزئياً</span>
-          </div>
-        </div>
-      </section>
-
-      <!-- جدول الخدمات -->
-      <table class="items-table" id="itemsTable">
-        <thead>
-          <tr>
-            <th style="width: 48%;">الوصف / الخدمة</th>
-            <th class="center" style="width: 14%;">الكمية</th>
-            <th class="center" style="width: 17%;">سعر الوحدة (ر.س)</th>
-            <th class="left" style="width: 17%;">الإجمالي (ر.س)</th>
-            <th class="no-print" style="width: 4%;"></th>
-          </tr>
-        </thead>
-        <tbody id="itemsBody">
-          <tr>
-            <td contenteditable="true">تصميم وتطوير موقع إلكتروني</td>
-            <td class="num qty" contenteditable="true" oninput="recalc()">1</td>
-            <td class="num price" contenteditable="true" oninput="recalc()">500</td>
-            <td class="total-cell row-total">500.00</td>
-            <td class="no-print"><button class="row-del" onclick="removeRow(this)" title="حذف">✕</button></td>
-          </tr>
-        </tbody>
-      </table>
-
-      <!-- الملاحظات ورمز QR -->
-      <section class="notes-qr-row">
-        <div class="qr-box">
-          <div class="qr-frame" id="qrContainer"></div>
-          <span class="qr-caption">رابط / ملخص الفاتورة</span>
-        </div>
-
-        <div class="notes-box">
-          <h4>ملاحظات وشروط الدفع:</h4>
-          <p contenteditable="true" id="paymentNotes">
-            تم استلام الدفعة المقدمة لبدء التنفيذ، ويُستحق المبلغ المتبقي عند اعتماد النسخة النهائية والتسليم. الفاتورة صادرة من ممارس عمل حر (خدمات الإنترنت الشاملة) وغير خاضعة لضريبة القيمة المضافة.
-          </p>
-        </div>
-      </section>
-    </div>
-
-    <!-- الملخص المالي -->
-    <div>
-      <section class="summary-box">
-        <div class="vat-exempt-note">
-          ملاحظة نظامية: هذه الفاتورة غير خاضعة لضريبة القيمة المضافة (مُصدر بوثيقة عمل حر غير مسجل في الضريبة)
-        </div>
-        <div class="summary-line">
-          <span class="lbl">الإجمالي المستحق:</span>
-          <span class="amt"><span id="grandTotal">500.00</span> ر.س</span>
-        </div>
-        <div class="summary-line">
-          <span class="lbl">المبلغ المدفوع (دفعة):</span>
-          <span class="amt"><span contenteditable="true" id="paidAmount" oninput="recalc()">250</span> ر.س</span>
-        </div>
-        <div class="summary-line remaining">
-          <span class="lbl">المبلغ المتبقي:</span>
-          <span class="amt"><span id="remainingAmount">250.00</span> ر.س</span>
-        </div>
-      </section>
-
-      <div class="footer-note">
-        <strong>خدمات الإنترنت الشاملة</strong> — وثيقة عمل حر: FL-774134270 — جدة — للتواصل: <strong dir="ltr">0508928219</strong>
+      <div class="toolbar-actions">
+        <button id="installBtn" class="btn">📲 تثبيت التطبيق</button>
+        <button class="btn btn-outline" onclick="addRow()">+ خدمة</button>
+        <button class="btn btn-gold" id="btnSaveCloud" onclick="issueAndSaveInvoice()">🔑 إصدار كود وحفظ</button>
+        <button class="btn btn-whatsapp" onclick="sendInvoiceWhatsApp()">💬 واتساب</button>
+        <button class="btn btn-outline" onclick="newInvoice()">🆕 جديدة</button>
+        <button class="btn btn-primary" onclick="window.print()">🖨️ PDF</button>
       </div>
     </div>
-  </main>
+
+    <!-- ورقة الفاتورة بهوية خدمات الإنترنت الشاملة -->
+    <main class="invoice-sheet" id="invoiceSheet">
+      <div>
+        <!-- الترويسة المرتبة -->
+        <header class="header-row">
+          <div class="brand-identity">
+            <div class="brand-logo-box" id="brandLogoContainer">
+              <img src="logo.png" alt="شعار خدمات الإنترنت الشاملة" onerror="renderFallbackLogo(this)" />
+            </div>
+
+            <div class="issuer-block">
+              <h1 contenteditable="true" id="brandName" oninput="updateQR()">خدمات الإنترنت الشاملة</h1>
+              <div class="issuer-subtitle" contenteditable="true" id="brandTagline">حلولك الرقمية الكاملة — تطوير مواقع ومتاجر وأنظمة ذكية</div>
+              <div class="issuer-meta">
+                <div>وثيقة عمل حر: <strong contenteditable="true" id="freelanceId" oninput="updateQR()">FL-774134270</strong> | جوال: <strong dir="ltr" contenteditable="true" id="brandPhone" oninput="updateQR()">0508928219</strong> | <span contenteditable="true" id="brandAddress">جدة</span></div>
+                <span class="non-vat-tag">فاتورة عمل حر — غير خاضعة لضريبة القيمة المضافة</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="invoice-title-block">
+            <div class="invoice-title-head">
+              <h2>فاتورة مبيعات</h2>
+              <span class="invoice-type-tag" id="invoiceSubTag">عميل فرد</span>
+            </div>
+            <table class="invoice-meta-table">
+              <tr>
+                <td class="label">رقم الفاتورة:</td>
+                <td class="val" contenteditable="true" id="invoiceNo" oninput="updateQR()">INV-2026-001</td>
+              </tr>
+              <tr>
+                <td class="label">تاريخ الإصدار:</td>
+                <td class="val" contenteditable="true" id="invoiceDate" oninput="updateQR()">2026/12/11</td>
+              </tr>
+              <tr>
+                <td class="label">كود التحميل:</td>
+                <td class="val" id="sheetDownloadCode">اضغط إصدار كود</td>
+              </tr>
+            </table>
+          </div>
+        </header>
+
+        <!-- بطاقتا البيانات -->
+        <section class="cards-grid">
+          <div class="info-card">
+            <h3 id="clientCardTitle">بيانات العميل</h3>
+            <div class="card-row">
+              <span class="k" id="clientNameLabel">اسم العميل:</span>
+              <span class="v" contenteditable="true" id="clientName" oninput="updateQR()">MOHAMMED MASRI</span>
+            </div>
+            <div class="card-row org-only">
+              <span class="k">السجل التجاري للمؤسسة:</span>
+              <span class="v" dir="ltr" contenteditable="true" id="clientCr">4030123456</span>
+            </div>
+            <div class="card-row org-only">
+              <span class="k">الرقم الضريبي للمؤسسة:</span>
+              <span class="v" dir="ltr" contenteditable="true" id="clientVat">310000000000003</span>
+            </div>
+            <div class="card-row">
+              <span class="k">رقم الجوال:</span>
+              <span class="v" dir="ltr" contenteditable="true" id="clientPhone">0546666070</span>
+            </div>
+            <div class="card-row">
+              <span class="k">المدينة / العنوان:</span>
+              <span class="v" contenteditable="true" id="clientCity">جدة</span>
+            </div>
+          </div>
+
+          <div class="info-card">
+            <h3>تفاصيل السداد</h3>
+            <div class="card-row">
+              <span class="k">طريقة الدفع:</span>
+              <span class="v" contenteditable="true" id="payMethod">تحويل بنكي</span>
+            </div>
+            <div class="card-row">
+              <span class="k">موعد سداد المتبقي:</span>
+              <span class="v" contenteditable="true" id="dueNote">عند تسليم الدومين و إكمال الموقع</span>
+            </div>
+            <div class="card-row">
+              <span class="k">حالة الدفع:</span>
+              <span class="status-pill" id="statusBadge" onclick="toggleStatus()" title="اضغط لتبديل الحالة">مدفوع جزئياً</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- جدول الخدمات -->
+        <table class="items-table" id="itemsTable">
+          <thead>
+            <tr>
+              <th style="width: 48%;">الوصف / الخدمة</th>
+              <th class="center" style="width: 14%;">الكمية</th>
+              <th class="center" style="width: 17%;">سعر الوحدة (ر.س)</th>
+              <th class="left" style="width: 17%;">الإجمالي (ر.س)</th>
+              <th class="no-print" style="width: 4%;"></th>
+            </tr>
+          </thead>
+          <tbody id="itemsBody">
+            <tr>
+              <td contenteditable="true">تصميم وتطوير موقع إلكتروني</td>
+              <td class="num qty" contenteditable="true" oninput="recalc()">1</td>
+              <td class="num price" contenteditable="true" oninput="recalc()">500</td>
+              <td class="total-cell row-total">500.00</td>
+              <td class="no-print"><button class="row-del" onclick="removeRow(this)" title="حذف">✕</button></td>
+            </tr>
+          </tbody>
+        </table>
+
+        <!-- الملاحظات ورمز QR -->
+        <section class="notes-qr-row">
+          <div class="qr-box">
+            <div class="qr-frame" id="qrContainer"></div>
+            <span class="qr-caption">رمز التحقق من الفاتورة</span>
+          </div>
+
+          <div class="notes-box">
+            <h4>ملاحظات وشروط الدفع:</h4>
+            <p contenteditable="true" id="paymentNotes">
+              تم استلام الدفعة المقدمة لبدء التنفيذ، ويُستحق المبلغ المتبقي عند اعتماد النسخة النهائية والتسليم. الفاتورة صادرة من ممارس عمل حر (خدمات الإنترنت الشاملة) وغير خاضعة لضريبة القيمة المضافة.
+            </p>
+          </div>
+        </section>
+      </div>
+
+      <!-- الملخص المالي -->
+      <div>
+        <section class="summary-box">
+          <div class="vat-exempt-note">
+            ملاحظة نظامية: هذه الفاتورة غير خاضعة لضريبة القيمة المضافة (مُصدر بوثيقة عمل حر غير مسجل في الضريبة)
+          </div>
+          <div class="summary-line">
+            <span class="lbl">الإجمالي المستحق:</span>
+            <span class="amt"><span id="grandTotal">500.00</span> ر.س</span>
+          </div>
+          <div class="summary-line">
+            <span class="lbl">المبلغ المدفوع (دفعة):</span>
+            <span class="amt"><span contenteditable="true" id="paidAmount" oninput="recalc()">250</span> ر.س</span>
+          </div>
+          <div class="summary-line remaining">
+            <span class="lbl">المبلغ المتبقي:</span>
+            <span class="amt"><span id="remainingAmount">250.00</span> ر.س</span>
+          </div>
+        </section>
+
+        <div class="footer-note">
+          <div><strong>خدمات الإنترنت الشاملة</strong> — وثيقة عمل حر: FL-774134270 — جدة</div>
+          <div>للتواصل: <strong dir="ltr">0508928219</strong> | البريد الإلكتروني: <strong dir="ltr" contenteditable="true" id="brandEmail" oninput="updateQR()">M0508928219@gmail.com</strong></div>
+        </div>
+      </div>
+    </main>
+  </div>
 
   <script>
+    // بيانات الدخول لحماية الموقع بالكامل (غيّرها بما يناسبك)
+    const ADMIN_USER = 'servernet';
+    const ADMIN_PASS = '2026';
+
     // بيانات الربط السحابي لمشروع hamato19 على Supabase
     const SUPABASE_URL = 'https://wemleluyuhppcijbtwbc.supabase.co';
     const SUPABASE_ANON_KEY = 'sb_publishable_6a836z-EXqkPiNgEhgC2_w_tgBcIJ_O';
@@ -998,6 +1166,35 @@
 
     let clientType = 'indiv';
     let currentDownloadCode = '';
+
+    function checkAdminAuth() {
+      if (sessionStorage.getItem('cis_admin_auth') === 'true') {
+        document.body.classList.add('authenticated');
+      } else {
+        document.body.classList.remove('authenticated');
+      }
+    }
+
+    function unlockAdmin() {
+      const userVal = document.getElementById('adminUserInput').value.trim().toLowerCase();
+      const passVal = document.getElementById('adminPassInput').value.trim();
+      const errBox = document.getElementById('loginErrorMsg');
+
+      if (userVal === ADMIN_USER.toLowerCase() && passVal === ADMIN_PASS) {
+        sessionStorage.setItem('cis_admin_auth', 'true');
+        errBox.style.display = 'none';
+        document.body.classList.add('authenticated');
+        recalc();
+      } else {
+        errBox.style.display = 'block';
+      }
+    }
+
+    function lockAdmin() {
+      sessionStorage.removeItem('cis_admin_auth');
+      document.getElementById('adminPassInput').value = '';
+      document.body.classList.remove('authenticated');
+    }
 
     function renderFallbackLogo(imgEl) {
       const box = imgEl.parentElement;
@@ -1038,16 +1235,6 @@
         digits = '966' + digits;
       }
       return digits;
-    }
-
-    function encodePayloadToBase64(obj) {
-      const json = JSON.stringify(obj);
-      return btoa(unescape(encodeURIComponent(json)));
-    }
-
-    function decodePayloadFromBase64(b64) {
-      const json = decodeURIComponent(escape(atob(b64)));
-      return JSON.parse(json);
     }
 
     function collectInvoiceRecord() {
@@ -1122,16 +1309,13 @@
       }
     }
 
-    function getShareUrl() {
-      const url = new URL(window.location.href);
+    // توليد رابط بوابة العميل المستقلة فقط (بدون كشف رابط الإدارة)
+    function getClientPortalUrl() {
+      const clientUrl = new URL('client.html', window.location.href);
       if (currentDownloadCode) {
-        url.searchParams.set('code', currentDownloadCode);
-        try {
-          const encoded = encodePayloadToBase64(collectInvoiceRecord());
-          url.searchParams.set('d', encoded);
-        } catch (e) {}
+        clientUrl.searchParams.set('code', currentDownloadCode);
       }
-      return url.toString();
+      return clientUrl.toString();
     }
 
     async function sendInvoiceWhatsApp() {
@@ -1149,6 +1333,7 @@
       }
 
       const brand = document.getElementById('brandName').textContent.trim();
+      const brandEmail = document.getElementById('brandEmail').textContent.trim();
       const clientName = document.getElementById('clientName').textContent.trim();
       const invNo = document.getElementById('invoiceNo').textContent.trim();
       const invDate = document.getElementById('invoiceDate').textContent.trim();
@@ -1163,14 +1348,14 @@
         `━━━━━━━━━━━━━━━━━━`,
         `📄 رقم الفاتورة: *${invNo}*`,
         `📅 التاريخ: ${invDate}`,
-        `🔑 كود الفاتورة: *${currentDownloadCode}*`,
+        `🔑 كود تحميل الفاتورة: *${currentDownloadCode}*`,
         `💰 الإجمالي المستحق: *${total} ر.س*`,
         `✅ المدفوع: *${paid} ر.س*`,
         `⏳ المتبقي: *${remaining} ر.س*`,
         `📌 حالة السداد: ${statusText}`,
         `ℹ️ الفاتورة غير خاضعة لضريبة القيمة المضافة`,
-        `📞 للتواصل: 0508928219`,
-        `🔗 رابط فتح الفاتورة: ${getShareUrl()}`
+        `📧 البريد الإلكتروني: ${brandEmail}`,
+        `📥 تحميل الفاتورة PDF مباشرة: ${getClientPortalUrl()}`
       ].join('\n');
 
       const waUrl = `https://wa.me/${phone}?text=${encodeURIComponent(message)}`;
@@ -1260,10 +1445,11 @@
       const dt = document.getElementById('invoiceDate').textContent.trim();
       const fl = document.getElementById('freelanceId').textContent.trim();
       const tel = document.getElementById('brandPhone').textContent.trim();
+      const mail = document.getElementById('brandEmail').textContent.trim();
       const total = typeof totalVal === 'number' ? totalVal.toFixed(2) : document.getElementById('grandTotal').textContent.trim();
       const rem = typeof remVal === 'number' ? remVal.toFixed(2) : document.getElementById('remainingAmount').textContent.trim();
       const codeLine = currentDownloadCode ? `\nCode: ${currentDownloadCode}` : '';
-      const payload = `CIS | ${inv}${codeLine}\nDate: ${dt}\nFL: ${fl}\nTel: ${tel}\nTotal: ${total} SAR\nRem: ${rem} SAR`;
+      const payload = `CIS | ${inv}${codeLine}\nDate: ${dt}\nFL: ${fl}\nTel: ${tel}\nEmail: ${mail}\nTotal: ${total} SAR\nRem: ${rem} SAR`;
 
       container.innerHTML = '';
       if (typeof QRCode !== 'undefined') {
@@ -1316,21 +1502,13 @@
         }
 
         const record = collectInvoiceRecord();
-
-        // 1) حفظ فوري في ذاكرة الجهاز المحلية
         localStorage.setItem(STORAGE_PREFIX + currentDownloadCode, JSON.stringify(record));
 
-        // 2) تحديث الرابط بالكود والبيانات
-        const shareUrl = getShareUrl();
-        window.history.replaceState({}, '', shareUrl);
-
-        // 3) إظهار الكود في البانر والفاتورة
         document.getElementById('generatedCodeText').textContent = currentDownloadCode;
         document.getElementById('sheetDownloadCode').textContent = currentDownloadCode;
         document.getElementById('codeBanner').classList.add('show');
         updateQR();
 
-        // 4) المزامنة مع قاعدة بيانات Supabase
         statusBadge.textContent = '⏳ جاري الحفظ في السحابة...';
         try {
           const res = await fetch(`${SUPABASE_URL}/rest/v1/invoices?on_conflict=code`, {
@@ -1342,8 +1520,6 @@
           if (res.ok) {
             statusBadge.textContent = '☁️ محفوظ في السحابة';
           } else {
-            const errText = await res.text();
-            console.warn('Supabase error:', errText);
             statusBadge.textContent = '📱 محفوظ محلياً (تحقق من السحابة)';
           }
         } catch (cloudErr) {
@@ -1368,7 +1544,6 @@
       btn.textContent = '⏳ جاري الجلب...';
 
       try {
-        // 1) جلب الفاتورة من Supabase أولاً لضمان أحدث نسخة سحابية
         try {
           const res = await fetch(`${SUPABASE_URL}/rest/v1/invoices?code=eq.${encodeURIComponent(code)}&select=*`, {
             headers: getSupabaseHeaders(false)
@@ -1384,7 +1559,6 @@
           }
         } catch (cloudErr) {}
 
-        // 2) البحث في ذاكرة الجهاز المحلية كخيار احتياطي
         const localRaw = localStorage.getItem(STORAGE_PREFIX + code);
         if (localRaw) {
           applyInvoiceData(JSON.parse(localRaw));
@@ -1407,17 +1581,14 @@
       alert(`تم نسخ كود الفاتورة: ${currentDownloadCode}`);
     }
 
-    function copyShareLink() {
+    function copyClientPortalLink() {
       if (!currentDownloadCode) return;
-      navigator.clipboard.writeText(getShareUrl());
-      alert(`تم نسخ رابط تحميل الفاتورة (${currentDownloadCode}) بنجاح.`);
+      navigator.clipboard.writeText(getClientPortalUrl());
+      alert(`تم نسخ رابط تحميل العميل الخاص بالكود (${currentDownloadCode}) بنجاح.`);
     }
 
     function newInvoice() {
-      const url = new URL(window.location.href);
-      url.searchParams.delete('code');
-      url.searchParams.delete('d');
-      window.location.href = url.toString();
+      window.location.href = window.location.pathname;
     }
 
     if ('serviceWorker' in navigator) {
@@ -1443,26 +1614,8 @@
     });
 
     window.addEventListener('load', () => {
-      const params = new URLSearchParams(window.location.search);
-      const dataParam = params.get('d');
-      const codeFromUrl = params.get('code');
-
-      if (dataParam) {
-        try {
-          const decoded = decodePayloadFromBase64(dataParam);
-          applyInvoiceData(decoded);
-          if (decoded.code) {
-            localStorage.setItem(STORAGE_PREFIX + decoded.code, JSON.stringify(decoded));
-          }
-          return;
-        } catch (e) {}
-      }
-
-      if (codeFromUrl) {
-        loadInvoiceByCode(codeFromUrl);
-      } else {
-        setClientType('indiv');
-      }
+      checkAdminAuth();
+      setClientType('indiv');
     });
   </script>
 </body>
