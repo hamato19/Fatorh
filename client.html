@@ -1,0 +1,763 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>تحميل الفاتورة — خدمات الإنترنت الشاملة</title>
+  <link rel="icon" type="image/png" href="logo.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" onerror="this.onerror=null;this.src='https://unpkg.com/qrcodejs@1.0.0/qrcode.min.js';"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+  <style>
+    :root {
+      --purple-dark: #4A1D7A;
+      --purple-deep: #341159;
+      --gold: #C89B3C;
+      --gold-light: #FDF6E7;
+      --gold-border: #E6C77E;
+      --card-bg: #F8F7FC;
+      --border-soft: #E5E0F0;
+      --text-main: #221B33;
+      --text-muted: #665E78;
+      --success-bg: #E8F7EE;
+      --success-text: #1B7A43;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Cairo', 'Tajawal', sans-serif;
+      background: #ECE9F4;
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 14px 10px 44px;
+    }
+
+    .client-bar {
+      width: 100%;
+      max-width: 210mm;
+      background: linear-gradient(135deg, var(--purple-dark), var(--purple-deep));
+      color: #FFFFFF;
+      border: 1.5px solid var(--gold);
+      border-radius: 14px;
+      padding: 12px 16px;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      box-shadow: 0 6px 18px rgba(74, 29, 122, 0.2);
+    }
+
+    .client-code-badge {
+      background: #FFFFFF;
+      color: var(--purple-dark);
+      border: 1px solid var(--gold);
+      padding: 3px 12px;
+      border-radius: 7px;
+      font-weight: 800;
+      direction: ltr;
+      letter-spacing: 0.6px;
+      user-select: all;
+    }
+
+    .btn {
+      font-family: 'Cairo', sans-serif;
+      font-size: 12.5px;
+      font-weight: 700;
+      border: none;
+      border-radius: 9px;
+      padding: 8px 14px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: 0.2s ease;
+    }
+
+    .btn-gold { background: var(--gold); color: #FFFFFF; }
+    .btn-gold:hover { filter: brightness(0.95); }
+
+    .btn-light {
+      background: rgba(255, 255, 255, 0.14);
+      color: #FFFFFF;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+    }
+    .btn-light:hover { background: rgba(255, 255, 255, 0.24); }
+
+    .code-entry-card {
+      width: 100%;
+      max-width: 440px;
+      background: #FFFFFF;
+      border: 1.5px solid var(--border-soft);
+      border-top: 4px solid var(--purple-dark);
+      border-radius: 14px;
+      padding: 24px 20px;
+      margin-top: 30px;
+      text-align: center;
+      box-shadow: 0 8px 24px rgba(34, 27, 51, 0.1);
+    }
+
+    .code-entry-card h2 {
+      font-size: 17px;
+      font-weight: 800;
+      color: var(--purple-dark);
+      margin-bottom: 6px;
+    }
+
+    .code-entry-card p {
+      font-size: 12.5px;
+      color: var(--text-muted);
+      margin-bottom: 14px;
+    }
+
+    .code-input {
+      width: 100%;
+      font-family: 'Cairo', sans-serif;
+      font-size: 15px;
+      font-weight: 800;
+      padding: 9px 12px;
+      border: 1.5px solid var(--border-soft);
+      border-radius: 9px;
+      text-align: center;
+      text-transform: uppercase;
+      direction: ltr;
+      margin-bottom: 10px;
+    }
+
+    .status-msg {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--gold-light);
+      margin-top: 4px;
+      width: 100%;
+    }
+
+    .invoice-sheet {
+      width: 210mm;
+      min-height: 292mm;
+      background: #FFFFFF;
+      padding: 12mm 14mm;
+      border-radius: 6px;
+      border-top: 5px solid var(--purple-dark);
+      box-shadow: 0 10px 30px rgba(34, 27, 51, 0.12);
+      display: none;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .header-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: stretch;
+      padding-bottom: 12px;
+      border-bottom: 2px solid var(--border-soft);
+      margin-bottom: 14px;
+      gap: 14px;
+    }
+
+    .brand-identity {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex: 1;
+    }
+
+    .brand-logo-box {
+      width: 72px;
+      height: 72px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, #4A1D7A, #1B0933);
+      border: 2px solid var(--gold);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      overflow: hidden;
+    }
+
+    .brand-logo-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 50%;
+    }
+
+    .issuer-block h1 {
+      font-size: 19px;
+      font-weight: 800;
+      color: var(--purple-dark);
+      margin-bottom: 2px;
+    }
+
+    .issuer-subtitle {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--gold);
+      margin-bottom: 4px;
+    }
+
+    .issuer-meta {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      line-height: 1.6;
+    }
+
+    .non-vat-tag {
+      display: inline-block;
+      margin-top: 4px;
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--purple-dark);
+      background: var(--gold-light);
+      border: 1px solid var(--gold-border);
+      padding: 2px 9px;
+      border-radius: 5px;
+    }
+
+    .invoice-title-block {
+      background: var(--card-bg);
+      border: 1px solid var(--border-soft);
+      border-radius: 10px;
+      padding: 9px 13px;
+      min-width: 215px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .invoice-title-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      border-bottom: 1px solid var(--border-soft);
+      padding-bottom: 5px;
+      margin-bottom: 5px;
+    }
+
+    .invoice-title-head h2 {
+      font-size: 17px;
+      font-weight: 800;
+      color: var(--purple-dark);
+    }
+
+    .invoice-type-tag {
+      font-size: 10.5px;
+      font-weight: 700;
+      color: #FFFFFF;
+      background: var(--purple-dark);
+      padding: 2px 8px;
+      border-radius: 5px;
+    }
+
+    .invoice-meta-table {
+      width: 100%;
+      font-size: 11.5px;
+      border-collapse: collapse;
+    }
+
+    .invoice-meta-table td { padding: 2px 0; }
+    .invoice-meta-table td.label { color: var(--text-muted); font-weight: 600; text-align: right; }
+    .invoice-meta-table td.val { font-weight: 800; direction: ltr; text-align: left; color: var(--purple-dark); }
+
+    .cards-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .info-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border-soft);
+      border-radius: 9px;
+      padding: 10px 13px;
+    }
+
+    .info-card h3 {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--purple-dark);
+      padding-bottom: 5px;
+      margin-bottom: 6px;
+      border-bottom: 1.5px solid var(--border-soft);
+    }
+
+    .card-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      padding: 3.5px 0;
+      gap: 8px;
+    }
+
+    .card-row .k { color: var(--text-muted); font-weight: 600; }
+    .card-row .v { font-weight: 700; color: var(--text-main); text-align: left; }
+
+    .status-pill {
+      display: inline-block;
+      padding: 2px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      background: var(--gold-light);
+      color: #8A6414;
+      border: 1px solid var(--gold-border);
+    }
+
+    .status-pill.paid {
+      background: var(--success-bg);
+      color: var(--success-text);
+      border-color: #A6DEC0;
+    }
+
+    .items-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 14px;
+      border-radius: 8px;
+      overflow: hidden;
+    }
+
+    .items-table thead th {
+      background: var(--purple-dark);
+      color: #FFFFFF;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 8px 10px;
+      text-align: right;
+    }
+
+    .items-table thead th.center { text-align: center; }
+    .items-table thead th.left { text-align: left; }
+
+    .items-table tbody td {
+      padding: 8.5px 10px;
+      font-size: 12.5px;
+      border-bottom: 1px solid var(--border-soft);
+    }
+
+    .items-table tbody tr:nth-child(even) { background: #FCFAFF; }
+    .items-table td.num { text-align: center; font-weight: 700; direction: ltr; }
+    .items-table td.total-cell { text-align: left; font-weight: 800; color: var(--purple-dark); direction: ltr; }
+
+    .notes-qr-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 14px;
+      margin-bottom: 10px;
+      padding: 6px 2px;
+    }
+
+    .qr-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    .qr-frame {
+      width: 90px;
+      height: 90px;
+      padding: 5px;
+      border: 1.5px solid var(--border-soft);
+      border-radius: 8px;
+      background: #FFFFFF;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .qr-frame img, .qr-frame canvas { width: 78px !important; height: 78px !important; }
+    .qr-caption { font-size: 10.5px; color: var(--text-muted); font-weight: 600; }
+
+    .notes-box { flex: 1; }
+    .notes-box h4 { font-size: 12.5px; font-weight: 800; color: var(--purple-dark); margin-bottom: 4px; }
+    .notes-box p { font-size: 12px; color: var(--text-muted); line-height: 1.65; }
+
+    .summary-box {
+      background: var(--card-bg);
+      border: 1px solid var(--border-soft);
+      border-radius: 9px;
+      padding: 11px 15px;
+    }
+
+    .summary-line {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 5px 0;
+      font-size: 13.5px;
+      border-bottom: 1px dashed var(--border-soft);
+    }
+
+    .summary-line:last-child {
+      border-bottom: none;
+      padding-top: 8px;
+      margin-top: 3px;
+      border-top: 1.5px solid var(--border-soft);
+    }
+
+    .summary-line .lbl { font-weight: 700; color: var(--text-muted); }
+    .summary-line .amt { font-weight: 800; direction: ltr; }
+    .summary-line.remaining .lbl, .summary-line.remaining .amt { font-size: 15.5px; color: var(--purple-dark); }
+
+    .vat-exempt-note {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-muted);
+      background: #FFFFFF;
+      border: 1px solid var(--border-soft);
+      border-radius: 6px;
+      padding: 4px 10px;
+      margin-bottom: 6px;
+      text-align: center;
+    }
+
+    .footer-note {
+      text-align: center;
+      font-size: 11.5px;
+      color: var(--text-muted);
+      margin-top: 10px;
+      padding-top: 8px;
+      border-top: 1.5px solid var(--gold-border);
+      line-height: 1.7;
+    }
+
+    .footer-note strong { color: var(--purple-dark); }
+
+    @media screen and (max-width: 820px) {
+      .invoice-sheet { width: 100%; min-height: auto; padding: 14px; }
+      .cards-grid { grid-template-columns: 1fr; }
+      .header-row { flex-direction: column; }
+      .invoice-title-block { width: 100%; }
+    }
+
+    @media print {
+      .client-bar, .code-entry-card { display: none !important; }
+      body { background: #FFFFFF; padding: 0; }
+      .invoice-sheet { display: flex !important; box-shadow: none; width: 198mm; min-height: 280mm; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="client-bar" id="clientBar" style="display:none;">
+    <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap; font-size:13.5px; font-weight:700;">
+      <span>🔑 كود تحميل الفاتورة:</span>
+      <span class="client-code-badge" id="displayCode">---</span>
+    </div>
+    <div style="display:flex; gap:8px; flex-wrap:wrap;">
+      <button type="button" class="btn btn-light" onclick="copyCode()">📋 نسخ الكود</button>
+      <button type="button" class="btn btn-gold" id="btnDownloadPdf" onclick="downloadInvoicePdf()">⬇️ تحميل ملف PDF</button>
+    </div>
+    <div class="status-msg" id="pdfStatusMsg">⏳ جاري تجهيز وتحميل ملف PDF تلقائياً...</div>
+  </div>
+
+  <div class="code-entry-card" id="codeEntryCard" style="display:none;">
+    <h2>استعراض وتحميل الفاتورة</h2>
+    <p>أدخل كود تحميل الفاتورة المرسل إليك عبر الواتساب</p>
+    <input type="text" id="manualCodeInput" class="code-input" placeholder="CIS-XXXXXX" />
+    <button type="button" class="btn btn-gold" style="width:100%;" onclick="fetchClientInvoice(document.getElementById('manualCodeInput').value)">عرض وتحميل PDF</button>
+  </div>
+
+  <main class="invoice-sheet" id="invoiceSheet">
+    <div>
+      <header class="header-row">
+        <div class="brand-identity">
+          <div class="brand-logo-box">
+            <img src="logo.png" alt="شعار خدمات الإنترنت الشاملة" onerror="renderFallbackLogo(this)" />
+          </div>
+          <div class="issuer-block">
+            <h1>خدمات الإنترنت الشاملة</h1>
+            <div class="issuer-subtitle">حلولك الرقمية الكاملة — تطوير مواقع ومتاجر وأنظمة ذكية</div>
+            <div class="issuer-meta">
+              <div>وثيقة عمل حر: <strong>FL-774134270</strong> | جوال: <strong dir="ltr">0508928219</strong> | <span>جدة</span></div>
+              <span class="non-vat-tag">فاتورة عمل حر — غير خاضعة لضريبة القيمة المضافة</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="invoice-title-block">
+          <div class="invoice-title-head">
+            <h2>فاتورة مبيعات</h2>
+            <span class="invoice-type-tag" id="invoiceSubTag">عميل فرد</span>
+          </div>
+          <table class="invoice-meta-table">
+            <tr>
+              <td class="label">رقم الفاتورة:</td>
+              <td class="val" id="invoiceNo">---</td>
+            </tr>
+            <tr>
+              <td class="label">تاريخ الإصدار:</td>
+              <td class="val" id="invoiceDate">---</td>
+            </tr>
+            <tr>
+              <td class="label">كود التحميل:</td>
+              <td class="val" id="sheetDownloadCode">---</td>
+            </tr>
+          </table>
+        </div>
+      </header>
+
+      <section class="cards-grid">
+        <div class="info-card">
+          <h3 id="clientCardTitle">بيانات العميل</h3>
+          <div class="card-row">
+            <span class="k" id="clientNameLabel">اسم العميل:</span>
+            <span class="v" id="clientName">---</span>
+          </div>
+          <div class="card-row" id="rowCr" style="display:none;">
+            <span class="k">السجل التجاري للمؤسسة:</span>
+            <span class="v" dir="ltr" id="clientCr">---</span>
+          </div>
+          <div class="card-row" id="rowVat" style="display:none;">
+            <span class="k">الرقم الضريبي للمؤسسة:</span>
+            <span class="v" dir="ltr" id="clientVat">---</span>
+          </div>
+          <div class="card-row">
+            <span class="k">رقم الجوال:</span>
+            <span class="v" dir="ltr" id="clientPhone">---</span>
+          </div>
+          <div class="card-row">
+            <span class="k">المدينة / العنوان:</span>
+            <span class="v" id="clientCity">---</span>
+          </div>
+        </div>
+
+        <div class="info-card">
+          <h3>تفاصيل السداد</h3>
+          <div class="card-row">
+            <span class="k">طريقة الدفع:</span>
+            <span class="v" id="payMethod">---</span>
+          </div>
+          <div class="card-row">
+            <span class="k">موعد سداد المتبقي:</span>
+            <span class="v" id="dueNote">---</span>
+          </div>
+          <div class="card-row">
+            <span class="k">حالة الدفع:</span>
+            <span class="status-pill" id="statusBadge">---</span>
+          </div>
+        </div>
+      </section>
+
+      <table class="items-table">
+        <thead>
+          <tr>
+            <th style="width: 50%;">الوصف / الخدمة</th>
+            <th class="center" style="width: 15%;">الكمية</th>
+            <th class="center" style="width: 17%;">سعر الوحدة (ر.س)</th>
+            <th class="left" style="width: 18%;">الإجمالي (ر.س)</th>
+          </tr>
+        </thead>
+        <tbody id="itemsBody"></tbody>
+      </table>
+
+      <section class="notes-qr-row">
+        <div class="qr-box">
+          <div class="qr-frame" id="qrContainer"></div>
+          <span class="qr-caption">رمز التحقق من الفاتورة</span>
+        </div>
+        <div class="notes-box">
+          <h4>ملاحظات وشروط الدفع:</h4>
+          <p id="paymentNotes"></p>
+        </div>
+      </section>
+    </div>
+
+    <div>
+      <section class="summary-box">
+        <div class="vat-exempt-note">
+          ملاحظة نظامية: هذه الفاتورة غير خاضعة لضريبة القيمة المضافة (مُصدر بوثيقة عمل حر غير مسجل في الضريبة)
+        </div>
+        <div class="summary-line">
+          <span class="lbl">الإجمالي المستحق:</span>
+          <span class="amt"><span id="grandTotal">0.00</span> ر.س</span>
+        </div>
+        <div class="summary-line">
+          <span class="lbl">المبلغ المدفوع (دفعة):</span>
+          <span class="amt"><span id="paidAmount">0.00</span> ر.س</span>
+        </div>
+        <div class="summary-line remaining">
+          <span class="lbl">المبلغ المتبقي:</span>
+          <span class="amt"><span id="remainingAmount">0.00</span> ر.س</span>
+        </div>
+      </section>
+
+      <div class="footer-note">
+        <div><strong>خدمات الإنترنت الشاملة</strong> — وثيقة عمل حر: FL-774134270 — جدة</div>
+        <div>للتواصل: <strong dir="ltr">0508928219</strong> | البريد الإلكتروني: <strong dir="ltr">M0508928219@gmail.com</strong></div>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    const SUPABASE_URL = 'https://wemleluyuhppcijbtwbc.supabase.co';
+    const SUPABASE_ANON_KEY = 'sb_publishable_6a836z-EXqkPiNgEhgC2_w_tgBcIJ_O';
+    let loadedCode = '';
+
+    function renderFallbackLogo(imgEl) {
+      imgEl.parentElement.innerHTML = `
+        <svg width="42" height="42" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="24" cy="24" r="20" stroke="#C89B3C" stroke-width="2.5"/>
+          <ellipse cx="24" cy="24" rx="9" ry="20" stroke="#FFFFFF" stroke-width="1.8"/>
+          <path d="M5 24H43" stroke="#FFFFFF" stroke-width="1.8"/>
+        </svg>
+      `;
+    }
+
+    function copyCode() {
+      if (!loadedCode) return;
+      navigator.clipboard.writeText(loadedCode);
+      alert('تم نسخ كود الفاتورة: ' + loadedCode);
+    }
+
+    function renderInvoice(data) {
+      loadedCode = data.code || '';
+      document.getElementById('displayCode').textContent = loadedCode;
+      document.getElementById('sheetDownloadCode').textContent = loadedCode;
+      document.getElementById('invoiceNo').textContent = data.invoice_no || '';
+      document.getElementById('invoiceDate').textContent = data.invoice_date || '';
+      document.getElementById('clientName').textContent = data.client_name || '';
+      document.getElementById('clientPhone').textContent = data.client_phone || '';
+      document.getElementById('clientCity').textContent = data.client_city || '';
+      document.getElementById('payMethod').textContent = data.pay_method || '';
+      document.getElementById('dueNote').textContent = data.due_note || '';
+      document.getElementById('paymentNotes').textContent = data.payment_notes || '';
+
+      const isOrg = data.client_type === 'org';
+      document.getElementById('invoiceSubTag').textContent = isOrg ? 'عميل مؤسسة' : 'عميل فرد';
+      document.getElementById('clientCardTitle').textContent = isOrg ? 'بيانات المؤسسة / الشركة العميلة' : 'بيانات العميل';
+      document.getElementById('clientNameLabel').textContent = isOrg ? 'اسم المؤسسة:' : 'اسم العميل:';
+      document.getElementById('rowCr').style.display = isOrg ? 'flex' : 'none';
+      document.getElementById('rowVat').style.display = isOrg ? 'flex' : 'none';
+      document.getElementById('clientCr').textContent = data.client_cr || '';
+      document.getElementById('clientVat').textContent = data.client_vat || '';
+
+      const total = Number(data.total_amount || 0);
+      const paid = Number(data.paid_amount || 0);
+      const remaining = Number(data.remaining_amount || 0);
+
+      document.getElementById('grandTotal').textContent = total.toFixed(2);
+      document.getElementById('paidAmount').textContent = paid.toFixed(2);
+      document.getElementById('remainingAmount').textContent = remaining.toFixed(2);
+
+      const badge = document.getElementById('statusBadge');
+      if (remaining === 0 && total > 0) {
+        badge.textContent = 'مدفوع بالكامل';
+        badge.classList.add('paid');
+      } else {
+        badge.textContent = 'مدفوع جزئياً';
+        badge.classList.remove('paid');
+      }
+
+      const tbody = document.getElementById('itemsBody');
+      tbody.innerHTML = '';
+      (data.items || []).forEach(item => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td>${item.desc || ''}</td>
+          <td class="num">${item.qty ?? 1}</td>
+          <td class="num">${Number(item.price || 0).toFixed(2)}</td>
+          <td class="total-cell">${Number(item.total || 0).toFixed(2)}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+
+      const qrBox = document.getElementById('qrContainer');
+      qrBox.innerHTML = '';
+      const payload = `CIS | ${data.invoice_no}\nCode: ${loadedCode}\nDate: ${data.invoice_date}\nFL: FL-774134270\nEmail: M0508928219@gmail.com\nTotal: ${total.toFixed(2)} SAR\nRem: ${remaining.toFixed(2)} SAR`;
+      if (typeof QRCode !== 'undefined') {
+        new QRCode(qrBox, {
+          text: unescape(encodeURIComponent(payload)),
+          width: 78,
+          height: 78,
+          colorDark: '#221B33',
+          colorLight: '#FFFFFF',
+          correctLevel: QRCode.CorrectLevel.L
+        });
+      }
+
+      document.getElementById('codeEntryCard').style.display = 'none';
+      document.getElementById('clientBar').style.display = 'flex';
+      document.getElementById('invoiceSheet').style.display = 'flex';
+
+      setTimeout(() => {
+        downloadInvoicePdf();
+      }, 750);
+    }
+
+    function downloadInvoicePdf() {
+      const statusMsg = document.getElementById('pdfStatusMsg');
+      const element = document.getElementById('invoiceSheet');
+      const filename = `${loadedCode || 'Invoice'}.pdf`;
+
+      if (typeof html2pdf !== 'undefined') {
+        statusMsg.textContent = '⏳ جاري تنزيل ملف PDF...';
+        const opt = {
+          margin: 4,
+          filename: filename,
+          image: { type: 'jpeg', quality: 0.98 },
+          html2canvas: { scale: 2, useCORS: true },
+          jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+        };
+        html2pdf().set(opt).from(element).save().then(() => {
+          statusMsg.textContent = `✅ تم تنزيل ملف (${filename}) — كود التحميل: ${loadedCode}`;
+        }).catch(() => {
+          statusMsg.textContent = '✅ جاهز — اضغط زر تحميل ملف PDF للحفظ أو الطباعة';
+          window.print();
+        });
+      } else {
+        window.print();
+      }
+    }
+
+    async function fetchClientInvoice(rawCode) {
+      const code = String(rawCode || '').trim().toUpperCase();
+      if (!code) return alert('يرجى إدخال كود الفاتورة');
+
+      try {
+        const res = await fetch(`${SUPABASE_URL}/rest/v1/invoices?code=eq.${encodeURIComponent(code)}&select=*`, {
+          headers: {
+            'apikey': SUPABASE_ANON_KEY,
+            'Content-Type': 'application/json'
+          }
+        });
+        if (res.ok) {
+          const rows = await res.json();
+          if (rows && rows.length) {
+            renderInvoice(rows[0]);
+            return;
+          }
+        }
+        alert('كود الفاتورة غير صحيح أو غير موجود.');
+        document.getElementById('codeEntryCard').style.display = 'block';
+      } catch (e) {
+        alert('تعذر الاتصال بالخادم، يرجى المحاولة مرة أخرى.');
+      }
+    }
+
+    window.addEventListener('load', () => {
+      const params = new URLSearchParams(window.location.search);
+      const code = params.get('code');
+      if (code) {
+        fetchClientInvoice(code);
+      } else {
+        document.getElementById('codeEntryCard').style.display = 'block';
+      }
+    });
+  </script>
+</body>
+</html>
