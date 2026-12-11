@@ -7,7 +7,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="فواتير الإنترنت الشاملة" />
-  <title>فاتورة مبيعات — خدمات الإنترنت الشاملة</title>
+  <title>فاتورة مبيعات — خدمات الإنترنت الشاملة (PWA)</title>
   <link rel="manifest" href="manifest.json" />
   <link rel="icon" type="image/svg+xml" href="icon.svg" />
   <link rel="apple-touch-icon" href="icon.svg" />
@@ -28,6 +28,8 @@
       --text-muted: #665E78;
       --success-bg: #E8F7EE;
       --success-text: #1B7A43;
+      --wa-green: #16A34A;
+      --wa-green-dark: #15803D;
     }
 
     * {
@@ -47,7 +49,7 @@
       padding: 14px 10px 44px;
     }
 
-    /* شريط الأدوات العلوي */
+    /* القائمة العلوية المرتبة للجوال والكمبيوتر */
     .app-toolbar {
       width: 100%;
       max-width: 210mm;
@@ -214,7 +216,7 @@
     /* شبكة أزرار الإجراءات */
     .toolbar-actions {
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
+      grid-template-columns: repeat(5, 1fr);
       gap: 7px;
     }
 
@@ -232,6 +234,7 @@
       gap: 5px;
       transition: 0.2s ease;
       white-space: nowrap;
+      text-decoration: none;
     }
 
     .btn:disabled {
@@ -251,6 +254,12 @@
     }
     .btn-gold:hover { filter: brightness(0.95); }
 
+    .btn-whatsapp {
+      background: var(--wa-green);
+      color: #FFFFFF;
+    }
+    .btn-whatsapp:hover { background: var(--wa-green-dark); }
+
     .btn-outline {
       background: var(--card-bg);
       color: var(--purple-dark);
@@ -266,9 +275,12 @@
       border: 1px solid var(--gold);
     }
 
-    @media (max-width: 560px) {
+    @media (max-width: 680px) {
       .toolbar-actions {
         grid-template-columns: repeat(2, 1fr);
+      }
+      .toolbar-actions .btn-primary:last-child {
+        grid-column: 1 / -1;
       }
       .mode-switcher {
         width: 100%;
@@ -737,8 +749,9 @@
     <!-- شريط كود التحميل بعد الحفظ -->
     <div class="code-banner" id="codeBanner">
       <span>✅ كود التحميل الخاص: <span class="code-chip" id="generatedCodeText">---</span></span>
-      <div style="display:flex; gap:6px;">
+      <div style="display:flex; gap:6px; flex-wrap:wrap;">
         <button type="button" class="btn btn-outline" onclick="copyShareLink()">📋 نسخ الرابط</button>
+        <button type="button" class="btn btn-whatsapp" onclick="sendInvoiceWhatsApp()">💬 إرسال واتساب</button>
         <button type="button" class="btn btn-primary" onclick="window.print()">⬇️ PDF</button>
       </div>
     </div>
@@ -756,6 +769,7 @@
       <button id="installBtn" class="btn">📲 تثبيت التطبيق</button>
       <button class="btn btn-outline" onclick="addRow()">+ خدمة</button>
       <button class="btn btn-gold" id="btnSaveCloud" onclick="saveInvoiceToDB()">☁️ إصدار وحفظ</button>
+      <button class="btn btn-whatsapp" onclick="sendInvoiceWhatsApp()">💬 واتساب</button>
       <button class="btn btn-outline" onclick="newInvoice()">🆕 جديدة</button>
       <button class="btn btn-primary" onclick="window.print()">🖨️ PDF</button>
     </div>
@@ -939,6 +953,66 @@
       return isNaN(n) ? 0 : n;
     }
 
+    // تنسيق رقم الجوال السعودي للدعم المباشر في واتساب (مثل 05xxxxxxxx -> 9665xxxxxxxx)
+    function normalizeWhatsAppPhone(rawPhone) {
+      let digits = String(rawPhone || '').replace(/\D/g, '');
+      if (!digits) return '';
+      if (digits.startsWith('00')) digits = digits.slice(2);
+      if (digits.startsWith('05') && digits.length === 10) {
+        digits = '966' + digits.slice(1);
+      } else if (digits.startsWith('5') && digits.length === 9) {
+        digits = '966' + digits;
+      }
+      return digits;
+    }
+
+    function getShareUrl() {
+      const url = new URL(window.location.href);
+      if (currentDownloadCode) {
+        url.searchParams.set('code', currentDownloadCode);
+      }
+      return url.toString();
+    }
+
+    function sendInvoiceWhatsApp() {
+      recalc();
+      const rawPhone = document.getElementById('clientPhone').textContent.trim();
+      const phone = normalizeWhatsAppPhone(rawPhone);
+      if (!phone) {
+        alert('يرجى إدخال رقم جوال صحيح للعميل أولاً.');
+        return;
+      }
+
+      const brand = document.getElementById('brandName').textContent.trim();
+      const clientName = document.getElementById('clientName').textContent.trim();
+      const invNo = document.getElementById('invoiceNo').textContent.trim();
+      const invDate = document.getElementById('invoiceDate').textContent.trim();
+      const total = document.getElementById('grandTotal').textContent.trim();
+      const paid = parseNum(document.getElementById('paidAmount').textContent).toFixed(2);
+      const remaining = document.getElementById('remainingAmount').textContent.trim();
+      const statusText = document.getElementById('statusBadge').textContent.trim();
+      const codeLabel = currentDownloadCode || 'لم يُحفظ بعد';
+      const linkLine = currentDownloadCode ? `\n🔗 رابط الفاتورة: ${getShareUrl()}` : '';
+
+      const message = [
+        `*${brand}*`,
+        `مرحباً *${clientName}*، تفاصيل فاتورتك:`,
+        `━━━━━━━━━━━━━━━━━━`,
+        `📄 رقم الفاتورة: *${invNo}*`,
+        `📅 التاريخ: ${invDate}`,
+        `🔑 كود التحميل: *${codeLabel}*`,
+        `💰 الإجمالي المستحق: *${total} ر.س*`,
+        `✅ المدفوع: *${paid} ر.س*`,
+        `⏳ المتبقي: *${remaining} ر.س*`,
+        `📌 حالة السداد: ${statusText}`,
+        `ℹ️ الفاتورة غير خاضعة لضريبة القيمة المضافة`,
+        linkLine
+      ].filter(Boolean).join('\n');
+
+      const waUrl = `https://wa.me/${phone}?text=${encodeURIComponent(message)}`;
+      window.open(waUrl, '_blank', 'noopener,noreferrer');
+    }
+
     function setClientType(type) {
       clientType = type;
       const isOrg = type === 'org';
@@ -1016,9 +1090,7 @@
 
       let payload = '';
       if (currentDownloadCode) {
-        const shareUrl = new URL(window.location.href);
-        shareUrl.searchParams.set('code', currentDownloadCode);
-        payload = shareUrl.toString();
+        payload = getShareUrl();
       } else {
         const brand = document.getElementById('brandName').textContent.trim();
         const inv = document.getElementById('invoiceNo').textContent.trim();
@@ -1177,9 +1249,7 @@
 
     function copyShareLink() {
       if (!currentDownloadCode) return;
-      const url = new URL(window.location.href);
-      url.searchParams.set('code', currentDownloadCode);
-      navigator.clipboard.writeText(url.toString());
+      navigator.clipboard.writeText(getShareUrl());
       alert(`تم نسخ رابط تحميل الفاتورة (${currentDownloadCode}) بنجاح.`);
     }
 
