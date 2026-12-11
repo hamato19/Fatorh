@@ -9,8 +9,8 @@
   <meta name="apple-mobile-web-app-title" content="فواتير الإنترنت الشاملة" />
   <title>فاتورة مبيعات — خدمات الإنترنت الشاملة (PWA)</title>
   <link rel="manifest" href="manifest.json" />
-  <link rel="icon" type="image/svg+xml" href="icon.svg" />
-  <link rel="apple-touch-icon" href="icon.svg" />
+  <link rel="icon" type="image/png" href="logo.png" />
+  <link rel="apple-touch-icon" href="logo.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet" />
@@ -159,6 +159,7 @@
       font-weight: 800;
       direction: ltr;
       letter-spacing: 0.5px;
+      user-select: all;
     }
 
     /* شريط تبديل فرد / مؤسسة */
@@ -340,17 +341,28 @@
       flex: 1;
     }
 
+    /* إطار الشعار الدائري المرفق */
     .brand-logo-box {
-      width: 58px;
-      height: 58px;
-      border-radius: 14px;
-      background: linear-gradient(145deg, var(--purple-dark), var(--purple-deep));
-      border: 1.5px solid var(--gold);
+      width: 72px;
+      height: 72px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, #4A1D7A, #1B0933);
+      border: 2px solid var(--gold);
       display: flex;
       align-items: center;
       justify-content: center;
       flex-shrink: 0;
-      box-shadow: 0 4px 10px rgba(74, 29, 122, 0.18);
+      box-shadow: 0 4px 12px rgba(74, 29, 122, 0.25);
+      overflow: hidden;
+      position: relative;
+    }
+
+    .brand-logo-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 50%;
+      display: block;
     }
 
     .issuer-block h1 {
@@ -783,15 +795,16 @@
 
     <!-- استرجاع فاتورة بالكود الخاص -->
     <div class="lookup-bar">
-      <input type="text" id="lookupCodeInput" class="lookup-input" placeholder="أدخل كود الفاتورة مثل CIS-8492" />
+      <input type="text" id="lookupCodeInput" class="lookup-input" placeholder="أدخل كود الفاتورة مثل CIS-8492A1" />
       <button type="button" class="btn btn-primary" id="btnFetchInvoice" onclick="loadInvoiceByCode()">🔍 استرجاع وتحميل</button>
     </div>
 
     <!-- شريط كود التحميل بعد الحفظ -->
     <div class="code-banner" id="codeBanner">
-      <span>✅ كود التحميل الخاص: <span class="code-chip" id="generatedCodeText">---</span></span>
+      <span>✅ كود الفاتورة: <span class="code-chip" id="generatedCodeText">---</span></span>
       <div style="display:flex; gap:6px; flex-wrap:wrap;">
-        <button type="button" class="btn btn-outline" onclick="copyShareLink()">📋 نسخ الرابط</button>
+        <button type="button" class="btn btn-outline" onclick="copyInvoiceCode()">🔑 نسخ الكود</button>
+        <button type="button" class="btn btn-outline" onclick="copyShareLink()">🔗 نسخ الرابط</button>
         <button type="button" class="btn btn-whatsapp" onclick="sendInvoiceWhatsApp()">💬 إرسال واتساب</button>
         <button type="button" class="btn btn-primary" onclick="window.print()">⬇️ PDF</button>
       </div>
@@ -809,7 +822,7 @@
     <div class="toolbar-actions">
       <button id="installBtn" class="btn">📲 تثبيت التطبيق</button>
       <button class="btn btn-outline" onclick="addRow()">+ خدمة</button>
-      <button class="btn btn-gold" id="btnSaveCloud" onclick="saveInvoiceToDB()">☁️ إصدار وحفظ</button>
+      <button class="btn btn-gold" id="btnSaveCloud" onclick="issueAndSaveInvoice()">🔑 إصدار كود وحفظ</button>
       <button class="btn btn-whatsapp" onclick="sendInvoiceWhatsApp()">💬 واتساب</button>
       <button class="btn btn-outline" onclick="newInvoice()">🆕 جديدة</button>
       <button class="btn btn-primary" onclick="window.print()">🖨️ PDF</button>
@@ -822,21 +835,14 @@
       <!-- الترويسة المرتبة -->
       <header class="header-row">
         <div class="brand-identity">
-          <!-- شعار خدمات الإنترنت الشاملة -->
-          <div class="brand-logo-box" aria-hidden="true">
-            <svg width="36" height="36" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <circle cx="24" cy="24" r="19" stroke="#C89B3C" stroke-width="2.5"/>
-              <ellipse cx="24" cy="24" rx="9" ry="19" stroke="#FFFFFF" stroke-width="2"/>
-              <path d="M6 24H42" stroke="#FFFFFF" stroke-width="2"/>
-              <path d="M10 15H38" stroke="#C89B3C" stroke-width="1.6"/>
-              <path d="M10 33H38" stroke="#C89B3C" stroke-width="1.6"/>
-              <circle cx="38" cy="11" r="3.5" fill="#C89B3C"/>
-            </svg>
+          <!-- شعار خدمات الإنترنت الشاملة المرفق (ضع الصورة باسم logo.png في نفس المجلد) -->
+          <div class="brand-logo-box" id="brandLogoContainer">
+            <img src="logo.png" alt="شعار خدمات الإنترنت الشاملة" onerror="renderFallbackLogo(this)" />
           </div>
 
           <div class="issuer-block">
             <h1 contenteditable="true" id="brandName" oninput="updateQR()">خدمات الإنترنت الشاملة</h1>
-            <div class="issuer-subtitle" contenteditable="true" id="brandTagline">حلول رقمية متكاملة — تطوير مواقع ومتاجر وأنظمة ذكية</div>
+            <div class="issuer-subtitle" contenteditable="true" id="brandTagline">حلولك الرقمية الكاملة — تطوير مواقع ومتاجر وأنظمة ذكية</div>
             <div class="issuer-meta">
               <div>وثيقة عمل حر: <strong contenteditable="true" id="freelanceId" oninput="updateQR()">FL-774134270</strong> | جوال: <strong dir="ltr" contenteditable="true" id="brandPhone" oninput="updateQR()">0508928219</strong> | <span contenteditable="true" id="brandAddress">جدة</span></div>
               <span class="non-vat-tag">فاتورة عمل حر — غير خاضعة لضريبة القيمة المضافة</span>
@@ -860,7 +866,7 @@
             </tr>
             <tr>
               <td class="label">كود التحميل:</td>
-              <td class="val" id="sheetDownloadCode">غير محفوظ</td>
+              <td class="val" id="sheetDownloadCode">اضغط إصدار كود</td>
             </tr>
           </table>
         </div>
@@ -974,12 +980,28 @@
   </main>
 
   <script>
-    // ضع بيانات مشروعك من Supabase (Settings -> API)
+    // (اختياري) ضع بيانات Supabase هنا للمزامنة السحابية بين الأجهزة
     const SUPABASE_URL = 'https://YOUR_PROJECT_ID.supabase.co';
     const SUPABASE_ANON_KEY = 'YOUR_SUPABASE_ANON_KEY';
+    const STORAGE_PREFIX = 'cis_invoice_';
 
     let clientType = 'indiv';
     let currentDownloadCode = '';
+
+    // شعار بديل تلقائي إذا لم يُرفع ملف logo.png بعد
+    function renderFallbackLogo(imgEl) {
+      const box = imgEl.parentElement;
+      box.innerHTML = `
+        <svg width="42" height="42" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="24" cy="24" r="20" stroke="#C89B3C" stroke-width="2.5"/>
+          <ellipse cx="24" cy="24" rx="9" ry="20" stroke="#FFFFFF" stroke-width="1.8"/>
+          <path d="M5 24H43" stroke="#FFFFFF" stroke-width="1.8"/>
+          <path d="M9 15H39" stroke="#C89B3C" stroke-width="1.5"/>
+          <path d="M9 33H39" stroke="#C89B3C" stroke-width="1.5"/>
+          <circle cx="38" cy="11" r="3.5" fill="#C89B3C"/>
+        </svg>
+      `;
+    }
 
     function generateCode() {
       const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
@@ -1008,16 +1030,108 @@
       return digits;
     }
 
+    // ترميز بيانات الفاتورة داخل الرابط ليعمل الاسترجاع على أي جهاز فوراً
+    function encodePayloadToBase64(obj) {
+      const json = JSON.stringify(obj);
+      return btoa(unescape(encodeURIComponent(json)));
+    }
+
+    function decodePayloadFromBase64(b64) {
+      const json = decodeURIComponent(escape(atob(b64)));
+      return JSON.parse(json);
+    }
+
+    function collectInvoiceRecord() {
+      recalc();
+      const items = [];
+      document.querySelectorAll('#itemsBody tr').forEach(tr => {
+        items.push({
+          desc: tr.children[0]?.textContent.trim() || '',
+          qty: parseNum(tr.querySelector('.qty')?.textContent),
+          price: parseNum(tr.querySelector('.price')?.textContent),
+          total: parseNum(tr.querySelector('.row-total')?.textContent)
+        });
+      });
+
+      const totalVal = parseNum(document.getElementById('grandTotal').textContent);
+      return {
+        code: currentDownloadCode,
+        invoice_no: document.getElementById('invoiceNo').textContent.trim(),
+        invoice_date: document.getElementById('invoiceDate').textContent.trim(),
+        client_type: clientType,
+        client_name: document.getElementById('clientName').textContent.trim(),
+        client_cr: document.getElementById('clientCr').textContent.trim(),
+        client_vat: document.getElementById('clientVat').textContent.trim(),
+        client_phone: document.getElementById('clientPhone').textContent.trim(),
+        client_city: document.getElementById('clientCity').textContent.trim(),
+        pay_method: document.getElementById('payMethod').textContent.trim(),
+        due_note: document.getElementById('dueNote').textContent.trim(),
+        payment_notes: document.getElementById('paymentNotes').textContent.trim(),
+        subtotal_amount: totalVal,
+        vat_amount: 0,
+        total_amount: totalVal,
+        paid_amount: parseNum(document.getElementById('paidAmount').textContent),
+        remaining_amount: parseNum(document.getElementById('remainingAmount').textContent),
+        items
+      };
+    }
+
+    function applyInvoiceData(data) {
+      currentDownloadCode = data.code || '';
+      document.getElementById('invoiceNo').textContent = data.invoice_no || '';
+      document.getElementById('invoiceDate').textContent = data.invoice_date || '';
+      document.getElementById('clientName').textContent = data.client_name || '';
+      document.getElementById('clientCr').textContent = data.client_cr || '';
+      document.getElementById('clientVat').textContent = data.client_vat || '';
+      document.getElementById('clientPhone').textContent = data.client_phone || '';
+      document.getElementById('clientCity').textContent = data.client_city || '';
+      document.getElementById('payMethod').textContent = data.pay_method || '';
+      document.getElementById('dueNote').textContent = data.due_note || '';
+      document.getElementById('paymentNotes').textContent = data.payment_notes || '';
+      document.getElementById('paidAmount').textContent = data.paid_amount ?? 0;
+
+      const tbody = document.getElementById('itemsBody');
+      tbody.innerHTML = '';
+      (data.items || []).forEach(item => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td contenteditable="true">${item.desc || ''}</td>
+          <td class="num qty" contenteditable="true" oninput="recalc()">${item.qty ?? 1}</td>
+          <td class="num price" contenteditable="true" oninput="recalc()">${item.price ?? 0}</td>
+          <td class="total-cell row-total">${Number(item.total || 0).toFixed(2)}</td>
+          <td class="no-print"><button class="row-del" onclick="removeRow(this)">✕</button></td>
+        `;
+        tbody.appendChild(tr);
+      });
+
+      setClientType(data.client_type === 'org' ? 'org' : 'indiv');
+      if (currentDownloadCode) {
+        document.getElementById('generatedCodeText').textContent = currentDownloadCode;
+        document.getElementById('sheetDownloadCode').textContent = currentDownloadCode;
+        document.getElementById('codeBanner').classList.add('show');
+        document.getElementById('lookupCodeInput').value = currentDownloadCode;
+      }
+    }
+
     function getShareUrl() {
       const url = new URL(window.location.href);
       if (currentDownloadCode) {
         url.searchParams.set('code', currentDownloadCode);
+        try {
+          const encoded = encodePayloadToBase64(collectInvoiceRecord());
+          url.searchParams.set('d', encoded);
+        } catch (e) {}
       }
       return url.toString();
     }
 
     function sendInvoiceWhatsApp() {
-      recalc();
+      if (!currentDownloadCode) {
+        issueAndSaveInvoice(true);
+      } else {
+        recalc();
+      }
+
       const rawPhone = document.getElementById('clientPhone').textContent.trim();
       const phone = normalizeWhatsAppPhone(rawPhone);
       if (!phone) {
@@ -1033,8 +1147,6 @@
       const paid = parseNum(document.getElementById('paidAmount').textContent).toFixed(2);
       const remaining = document.getElementById('remainingAmount').textContent.trim();
       const statusText = document.getElementById('statusBadge').textContent.trim();
-      const codeLabel = currentDownloadCode || 'لم يُحفظ بعد';
-      const linkLine = currentDownloadCode ? `\n🔗 رابط الفاتورة: ${getShareUrl()}` : '';
 
       const message = [
         `*${brand}*`,
@@ -1042,15 +1154,15 @@
         `━━━━━━━━━━━━━━━━━━`,
         `📄 رقم الفاتورة: *${invNo}*`,
         `📅 التاريخ: ${invDate}`,
-        `🔑 كود التحميل: *${codeLabel}*`,
+        `🔑 كود الفاتورة: *${currentDownloadCode}*`,
         `💰 الإجمالي المستحق: *${total} ر.س*`,
         `✅ المدفوع: *${paid} ر.س*`,
         `⏳ المتبقي: *${remaining} ر.س*`,
         `📌 حالة السداد: ${statusText}`,
         `ℹ️ الفاتورة غير خاضعة لضريبة القيمة المضافة`,
         `📞 للتواصل: 0508928219`,
-        linkLine
-      ].filter(Boolean).join('\n');
+        `🔗 رابط فتح الفاتورة: ${getShareUrl()}`
+      ].join('\n');
 
       const waUrl = `https://wa.me/${phone}?text=${encodeURIComponent(message)}`;
       window.open(waUrl, '_blank', 'noopener,noreferrer');
@@ -1127,7 +1239,6 @@
       badge.textContent = badge.classList.contains('paid') ? 'مدفوع بالكامل' : 'مدفوع جزئياً';
     }
 
-    // ترميز UTF-8 آمن لمكتبة QRCodeJS لمنع تعطل الكود مع النصوص العربية
     function toUtf8Bytes(str) {
       return unescape(encodeURIComponent(str));
     }
@@ -1136,18 +1247,14 @@
       const container = document.getElementById('qrContainer');
       if (!container) return;
 
-      let payload = '';
-      if (currentDownloadCode) {
-        payload = getShareUrl();
-      } else {
-        const inv = document.getElementById('invoiceNo').textContent.trim();
-        const dt = document.getElementById('invoiceDate').textContent.trim();
-        const fl = document.getElementById('freelanceId').textContent.trim();
-        const tel = document.getElementById('brandPhone').textContent.trim();
-        const total = typeof totalVal === 'number' ? totalVal.toFixed(2) : document.getElementById('grandTotal').textContent.trim();
-        const rem = typeof remVal === 'number' ? remVal.toFixed(2) : document.getElementById('remainingAmount').textContent.trim();
-        payload = `CIS | ${inv}\nDate: ${dt}\nFL: ${fl}\nTel: ${tel}\nTotal: ${total} SAR\nRem: ${rem} SAR`;
-      }
+      const inv = document.getElementById('invoiceNo').textContent.trim();
+      const dt = document.getElementById('invoiceDate').textContent.trim();
+      const fl = document.getElementById('freelanceId').textContent.trim();
+      const tel = document.getElementById('brandPhone').textContent.trim();
+      const total = typeof totalVal === 'number' ? totalVal.toFixed(2) : document.getElementById('grandTotal').textContent.trim();
+      const rem = typeof remVal === 'number' ? remVal.toFixed(2) : document.getElementById('remainingAmount').textContent.trim();
+      const codeLine = currentDownloadCode ? `\nCode: ${currentDownloadCode}` : '';
+      const payload = `CIS | ${inv}${codeLine}\nDate: ${dt}\nFL: ${fl}\nTel: ${tel}\nTotal: ${total} SAR\nRem: ${rem} SAR`;
 
       container.innerHTML = '';
       if (typeof QRCode !== 'undefined') {
@@ -1166,7 +1273,6 @@
         }
       }
 
-      // بديل احتياطي مباشر في حال تعذر تحميل السكربت الخارجي
       const img = document.createElement('img');
       img.alt = 'QR';
       img.width = 78;
@@ -1175,76 +1281,53 @@
       container.appendChild(img);
     }
 
-    async function saveInvoiceToDB() {
+    // إصدار كود الفاتورة فوراً وحفظها محلياً + في الرابط + في Supabase (إن وُجد)
+    async function issueAndSaveInvoice(silent = false) {
       const btn = document.getElementById('btnSaveCloud');
       btn.disabled = true;
-      btn.textContent = '⏳ جاري الحفظ...';
+      btn.textContent = '⏳ جاري الإصدار...';
 
       try {
-        recalc();
         if (!currentDownloadCode) {
           currentDownloadCode = generateCode();
         }
 
-        const items = [];
-        document.querySelectorAll('#itemsBody tr').forEach(tr => {
-          items.push({
-            desc: tr.children[0]?.textContent.trim() || '',
-            qty: parseNum(tr.querySelector('.qty')?.textContent),
-            price: parseNum(tr.querySelector('.price')?.textContent),
-            total: parseNum(tr.querySelector('.row-total')?.textContent)
-          });
-        });
+        const record = collectInvoiceRecord();
 
-        const totalVal = parseNum(document.getElementById('grandTotal').textContent);
+        // 1) حفظ فوري في ذاكرة الجهاز/التطبيق
+        localStorage.setItem(STORAGE_PREFIX + currentDownloadCode, JSON.stringify(record));
 
-        const record = {
-          code: currentDownloadCode,
-          invoice_no: document.getElementById('invoiceNo').textContent.trim(),
-          invoice_date: document.getElementById('invoiceDate').textContent.trim(),
-          client_type: clientType,
-          client_name: document.getElementById('clientName').textContent.trim(),
-          client_cr: document.getElementById('clientCr').textContent.trim(),
-          client_vat: document.getElementById('clientVat').textContent.trim(),
-          client_phone: document.getElementById('clientPhone').textContent.trim(),
-          client_city: document.getElementById('clientCity').textContent.trim(),
-          pay_method: document.getElementById('payMethod').textContent.trim(),
-          due_note: document.getElementById('dueNote').textContent.trim(),
-          payment_notes: document.getElementById('paymentNotes').textContent.trim(),
-          subtotal_amount: totalVal,
-          vat_amount: 0,
-          total_amount: totalVal,
-          paid_amount: parseNum(document.getElementById('paidAmount').textContent),
-          remaining_amount: parseNum(document.getElementById('remainingAmount').textContent),
-          items
-        };
+        // 2) تحديث رابط الصفحة بالكود والبيانات المشفرة
+        const shareUrl = getShareUrl();
+        window.history.replaceState({}, '', shareUrl);
 
-        const res = await fetch(`${SUPABASE_URL}/rest/v1/invoices?on_conflict=code`, {
-          method: 'POST',
-          headers: {
-            'apikey': SUPABASE_ANON_KEY,
-            'Authorization': `Bearer ${SUPABASE_ANON_KEY}`,
-            'Content-Type': 'application/json',
-            'Prefer': 'resolution=merge-duplicates'
-          },
-          body: JSON.stringify(record)
-        });
-
-        if (!res.ok) throw new Error('DB Save Failed');
-
-        const url = new URL(window.location.href);
-        url.searchParams.set('code', currentDownloadCode);
-        window.history.replaceState({}, '', url);
-
+        // 3) إظهار الكود داخل الفاتورة وفي أعلى الشاشة فوراً
         document.getElementById('generatedCodeText').textContent = currentDownloadCode;
         document.getElementById('sheetDownloadCode').textContent = currentDownloadCode;
         document.getElementById('codeBanner').classList.add('show');
         updateQR();
-      } catch (e) {
-        alert('تعذر الحفظ في قاعدة البيانات. تأكد من إدخال رابط ومفتاح Supabase وصلاحيات الجدول.');
+
+        // 4) مزامنة اختيارية مع Supabase إذا تم إدخال بيانات المشروع
+        const isSupabaseConfigured = SUPABASE_URL && !SUPABASE_URL.includes('YOUR_PROJECT_ID');
+        if (isSupabaseConfigured) {
+          await fetch(`${SUPABASE_URL}/rest/v1/invoices?on_conflict=code`, {
+            method: 'POST',
+            headers: {
+              'apikey': SUPABASE_ANON_KEY,
+              'Authorization': `Bearer ${SUPABASE_ANON_KEY}`,
+              'Content-Type': 'application/json',
+              'Prefer': 'resolution=merge-duplicates'
+            },
+            body: JSON.stringify(record)
+          }).catch(() => {});
+        }
+
+        if (!silent) {
+          document.getElementById('codeBanner').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
       } finally {
         btn.disabled = false;
-        btn.textContent = '☁️ إصدار وحفظ';
+        btn.textContent = '🔑 إصدار كود وحفظ';
       }
     }
 
@@ -1257,57 +1340,43 @@
       btn.textContent = '⏳ جاري الجلب...';
 
       try {
-        const res = await fetch(`${SUPABASE_URL}/rest/v1/invoices?code=eq.${encodeURIComponent(code)}&select=*`, {
-          headers: {
-            'apikey': SUPABASE_ANON_KEY,
-            'Authorization': `Bearer ${SUPABASE_ANON_KEY}`
-          }
-        });
-        const rows = await res.json();
-        if (!rows || !rows.length) {
-          alert('لم يتم العثور على فاتورة بهذا الكود: ' + code);
+        // 1) البحث أولاً في ذاكرة الجهاز المحلية
+        const localRaw = localStorage.getItem(STORAGE_PREFIX + code);
+        if (localRaw) {
+          applyInvoiceData(JSON.parse(localRaw));
           return;
         }
 
-        const data = rows[0];
-        currentDownloadCode = data.code;
-        document.getElementById('invoiceNo').textContent = data.invoice_no || '';
-        document.getElementById('invoiceDate').textContent = data.invoice_date || '';
-        document.getElementById('clientName').textContent = data.client_name || '';
-        document.getElementById('clientCr').textContent = data.client_cr || '';
-        document.getElementById('clientVat').textContent = data.client_vat || '';
-        document.getElementById('clientPhone').textContent = data.client_phone || '';
-        document.getElementById('clientCity').textContent = data.client_city || '';
-        document.getElementById('payMethod').textContent = data.pay_method || '';
-        document.getElementById('dueNote').textContent = data.due_note || '';
-        document.getElementById('paymentNotes').textContent = data.payment_notes || '';
-        document.getElementById('paidAmount').textContent = data.paid_amount ?? 0;
+        // 2) البحث في Supabase إذا كان مفعّلاً
+        const isSupabaseConfigured = SUPABASE_URL && !SUPABASE_URL.includes('YOUR_PROJECT_ID');
+        if (isSupabaseConfigured) {
+          const res = await fetch(`${SUPABASE_URL}/rest/v1/invoices?code=eq.${encodeURIComponent(code)}&select=*`, {
+            headers: {
+              'apikey': SUPABASE_ANON_KEY,
+              'Authorization': `Bearer ${SUPABASE_ANON_KEY}`
+            }
+          });
+          const rows = await res.json();
+          if (rows && rows.length) {
+            applyInvoiceData(rows[0]);
+            localStorage.setItem(STORAGE_PREFIX + code, JSON.stringify(rows[0]));
+            return;
+          }
+        }
 
-        const tbody = document.getElementById('itemsBody');
-        tbody.innerHTML = '';
-        (data.items || []).forEach(item => {
-          const tr = document.createElement('tr');
-          tr.innerHTML = `
-            <td contenteditable="true">${item.desc || ''}</td>
-            <td class="num qty" contenteditable="true" oninput="recalc()">${item.qty ?? 1}</td>
-            <td class="num price" contenteditable="true" oninput="recalc()">${item.price ?? 0}</td>
-            <td class="total-cell row-total">${Number(item.total || 0).toFixed(2)}</td>
-            <td class="no-print"><button class="row-del" onclick="removeRow(this)">✕</button></td>
-          `;
-          tbody.appendChild(tr);
-        });
-
-        setClientType(data.client_type === 'org' ? 'org' : 'indiv');
-        document.getElementById('generatedCodeText').textContent = currentDownloadCode;
-        document.getElementById('sheetDownloadCode').textContent = currentDownloadCode;
-        document.getElementById('codeBanner').classList.add('show');
-        document.getElementById('lookupCodeInput').value = currentDownloadCode;
+        alert('لم يتم العثور على فاتورة محفوظة بهذا الكود على هذا الجهاز: ' + code);
       } catch (e) {
         alert('حدث خطأ أثناء استرجاع الفاتورة.');
       } finally {
         btn.disabled = false;
         btn.textContent = '🔍 استرجاع وتحميل';
       }
+    }
+
+    function copyInvoiceCode() {
+      if (!currentDownloadCode) return;
+      navigator.clipboard.writeText(currentDownloadCode);
+      alert(`تم نسخ كود الفاتورة: ${currentDownloadCode}`);
     }
 
     function copyShareLink() {
@@ -1319,6 +1388,7 @@
     function newInvoice() {
       const url = new URL(window.location.href);
       url.searchParams.delete('code');
+      url.searchParams.delete('d');
       window.location.href = url.toString();
     }
 
@@ -1345,7 +1415,21 @@
     });
 
     window.addEventListener('load', () => {
-      const codeFromUrl = new URLSearchParams(window.location.search).get('code');
+      const params = new URLSearchParams(window.location.search);
+      const dataParam = params.get('d');
+      const codeFromUrl = params.get('code');
+
+      if (dataParam) {
+        try {
+          const decoded = decodePayloadFromBase64(dataParam);
+          applyInvoiceData(decoded);
+          if (decoded.code) {
+            localStorage.setItem(STORAGE_PREFIX + decoded.code, JSON.stringify(decoded));
+          }
+          return;
+        } catch (e) {}
+      }
+
       if (codeFromUrl) {
         loadInvoiceByCode(codeFromUrl);
       } else {
