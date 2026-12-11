@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#4A1D7A" />
+  <title>استرجاع الفاتورة — خدمات الإنترنت الشاملة</title>
+  <link rel="icon" type="image/svg+xml" href="icon.svg" />
+  <link rel="apple-touch-icon" href="icon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --purple-dark: #4A1D7A;
+      --purple-deep: #2B0D4B;
+      --gold: #C89B3C;
+      --gold-light: #FDF7EA;
+      --gold-border: #E5C57B;
+      --card-bg: #F9F8FC;
+      --border-soft: #E4DFEE;
+      --text-main: #1F192E;
+      --text-muted: #625B73;
+      --success-bg: #EAF8F0;
+      --success-text: #166534;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Cairo', sans-serif;
+      background: #ECE9F4;
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 20px 12px 48px;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .search-wrapper {
+      width: 100%;
+      max-width: 520px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .search-card {
+      background: #FFFFFF;
+      border: 1px solid var(--border-soft);
+      border-top: 6px solid var(--purple-dark);
+      border-radius: 18px;
+      padding: 24px 20px;
+      box-shadow: 0 12px 32px rgba(31, 25, 46, 0.1);
+      text-align: center;
+    }
+
+    .brand-logo-circle {
+      width: 72px;
+      height: 72px;
+      margin: 0 auto 12px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, #4A1D7A, #1B0933);
+      border: 2.5px solid var(--gold);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 9px;
+      overflow: hidden;
+      box-shadow: 0 4px 14px rgba(74, 29, 122, 0.22);
+    }
+
+    .brand-logo-circle img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+    }
+
+    .search-card h1 {
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--purple-dark);
+      margin-bottom: 4px;
+    }
+
+    .brand-sub {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--gold);
+      margin-bottom: 14px;
+    }
+
+    .instructions-box {
+      background: var(--gold-light);
+      border: 1px solid var(--gold-border);
+      border-radius: 12px;
+      padding: 11px 14px;
+      text-align: right;
+      font-size: 12.5px;
+      line-height: 1.75;
+      color: var(--text-main);
+      margin-bottom: 16px;
+    }
+
+    .instructions-box strong {
+      color: var(--purple-dark);
+    }
+
+    .input-label {
+      display: block;
+      text-align: right;
+      font-size: 12.5px;
+      font-weight: 800;
+      color: var(--purple-dark);
+      margin-bottom: 6px;
+    }
+
+    .code-field {
+      width: 100%;
+      font-family: 'Cairo', sans-serif;
+      font-size: 16px;
+      font-weight: 800;
+      padding: 11px 14px;
+      border: 1.5px solid var(--border-soft);
+      border-radius: 11px;
+      background: var(--card-bg);
+      color: var(--text-main);
+      text-align: center;
+      text-transform: uppercase;
+      direction: ltr;
+      letter-spacing: 0.8px;
+      margin-bottom: 12px;
+      transition: border-color 0.2s, background 0.2s;
+    }
+
+    .code-field:focus {
+      outline: none;
+      border-color: var(--purple-dark);
+      background: #FFFFFF;
+    }
+
+    .btn {
+      font-family: 'Cairo', sans-serif;
+      font-size: 13px;
+      font-weight: 700;
+      border: none;
+      border-radius: 10px;
+      padding: 10px 16px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: 0.2s ease;
+      text-decoration: none;
+      width: 100%;
+    }
+
+    .btn:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--purple-dark), var(--purple-deep));
+      color: #FFFFFF;
+      box-shadow: 0 4px 12px rgba(74, 29, 122, 0.25);
+    }
+    .btn-primary:hover { filter: brightness(1.06); }
+
+    .btn-gold {
+      background: var(--gold);
+      color: #FFFFFF;
+      box-shadow: 0 4px 12px rgba(200, 155, 60, 0.3);
+    }
+    .btn-gold:hover { filter: brightness(0.95); }
+
+    .btn-outline {
+      background: var(--card-bg);
+      color: var(--purple-dark);
+      border: 1px solid var(--border-soft);
+    }
+    .btn-outline:hover { background: #EFEBF8; }
+
+    .alert-box {
+      display: none;
+      background: #FEF2F2;
+      border: 1px solid #FECACA;
+      color: #991B1B;
+      border-radius: 10px;
+      padding: 9px 12px;
+      font-size: 12.5px;
+      font-weight: 700;
+      margin-bottom: 12px;
+      text-align: center;
+    }
+
+    /* بطاقة نتيجة الاسترجاع */
+    .result-card {
+      display: none;
+      background: #FFFFFF;
+      border: 1.5px solid var(--gold);
+      border-radius: 18px;
+      padding: 20px;
+      box-shadow: 0 12px 30px rgba(43, 13, 75, 0.12);
+    }
+
+    .result-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-bottom: 10px;
+      margin-bottom: 12px;
+      border-bottom: 1.5px solid var(--border-soft);
+      flex-wrap: wrap;
+    }
+
+    .result-title {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--purple-dark);
+    }
+
+    .code-pill {
+      background: var(--card-bg);
+      color: var(--purple-dark);
+      border: 1px solid var(--gold-border);
+      padding: 2px 10px;
+      border-radius: 7px;
+      font-weight: 800;
+      font-size: 13px;
+      direction: ltr;
+      user-select: all;
+    }
+
+    .summary-rows {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      background: var(--card-bg);
+      border: 1px solid var(--border-soft);
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 14px;
+    }
+
+    .summary-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+      padding: 3px 0;
+    }
+
+    .summary-row .k {
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .summary-row .v {
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .status-badge {
+      padding: 2px 10px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 700;
+      background: var(--gold-light);
+      color: #8A6414;
+      border: 1px solid var(--gold-border);
+    }
+
+    .status-badge.paid {
+      background: var(--success-bg);
+      color: var(--success-text);
+      border-color: #A6DEC0;
+    }
+
+    .result-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .result-actions .btn-gold {
+      grid-column: 1 / -1;
+    }
+
+    .page-footer {
+      text-align: center;
+      font-size: 11.5px;
+      color: var(--text-muted);
+      line-height: 1.75;
+      padding-top: 6px;
+    }
+
+    .page-footer strong {
+      color: var(--purple-dark);
+    }
+  </style>
+</head>
+<body>
+  <div class="search-wrapper">
+    <section class="search-card">
+      <div class="brand-logo-circle">
+        <img src="icon.svg" alt="شعار خدمات الإنترنت الشاملة" onerror="handleLogoFallback(this)" />
+      </div>
+      <h1>استرجاع الفاتورة الإلكترونية</h1>
+      <div class="brand-sub">خدمات الإنترنت الشاملة</div>
+
+      <div class="instructions-box">
+        <strong>تعليمات استعادة الفاتورة:</strong>
+        <br />1. انسخ كود الفاتورة المرسل إليك (مثل <code>CIS-DX27NC</code>).
+        <br />2. الصق الكود في خانة البحث أدناه ثم اضغط على <strong>بحث واسترجاع الفاتورة</strong>.
+        <br />3. بعد ظهور بيانات الفاتورة، يمكنك فتحها كاملة أو حفظها بصيغة <strong>PDF</strong>.
+      </div>
+
+      <label class="input-label" for="invoiceCodeInput">كود الفاتورة</label>
+      <input
+        type="text"
+        id="invoiceCodeInput"
+        class="code-field"
+        placeholder="الصق كود الفاتورة هنا"
+        onkeydown="if (event.key === 'Enter') searchInvoice()"
+      />
+
+      <div class="alert-box" id="errorAlert"></div>
+
+      <button type="button" class="btn btn-primary" id="btnSearch" onclick="searchInvoice()">
+        بحث واسترجاع الفاتورة
+      </button>
+    </section>
+
+    <section class="result-card" id="resultCard">
+      <div class="result-top">
+        <span class="result-title">تم العثور على الفاتورة</span>
+        <span class="code-pill" id="resCode">---</span>
+      </div>
+
+      <div class="summary-rows">
+        <div class="summary-row">
+          <span class="k">رقم الفاتورة:</span>
+          <span class="v" dir="ltr" id="resInvoiceNo">---</span>
+        </div>
+        <div class="summary-row">
+          <span class="k">اسم العميل:</span>
+          <span class="v" id="resClientName">---</span>
+        </div>
+        <div class="summary-row">
+          <span class="k">تاريخ الإصدار:</span>
+          <span class="v" dir="ltr" id="resDate">---</span>
+        </div>
+        <div class="summary-row">
+          <span class="k">الإجمالي المستحق:</span>
+          <span class="v" dir="ltr" id="resTotal">0.00 ر.س</span>
+        </div>
+        <div class="summary-row">
+          <span class="k">المبلغ المتبقي:</span>
+          <span class="v" dir="ltr" id="resRemaining">0.00 ر.س</span>
+        </div>
+        <div class="summary-row">
+          <span class="k">حالة السداد:</span>
+          <span class="status-badge" id="resStatus">---</span>
+        </div>
+      </div>
+
+      <div class="result-actions">
+        <a class="btn btn-gold" id="btnOpenClientInvoice" href="#">فتح الفاتورة وطباعة PDF</a>
+        <button type="button" class="btn btn-outline" onclick="copyFoundCode()">نسخ الكود</button>
+        <button type="button" class="btn btn-outline" onclick="resetSearch()">بحث عن كود آخر</button>
+      </div>
+    </section>
+
+    <footer class="page-footer">
+      <div><strong>خدمات الإنترنت الشاملة</strong> — وثيقة عمل حر: FL-774134270 — جدة</div>
+      <div>للتواصل: <strong dir="ltr">0508928219</strong> | البريد الإلكتروني: <strong dir="ltr">M0508928219@gmail.com</strong></div>
+    </footer>
+  </div>
+
+  <script>
+    const SUPABASE_URL = 'https://wemleluyuhppcijbtwbc.supabase.co';
+    const SUPABASE_ANON_KEY = 'sb_publishable_6a836z-EXqkPiNgEhgC2_w_tgBcIJ_O';
+    let foundCode = '';
+
+    function handleLogoFallback(imgEl) {
+      if (!imgEl.dataset.triedPng) {
+        imgEl.dataset.triedPng = '1';
+        imgEl.src = 'logo.png';
+        return;
+      }
+      imgEl.parentElement.innerHTML = `
+        <svg width="42" height="42" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="24" cy="24" r="20" stroke="#C89B3C" stroke-width="2.5"/>
+          <ellipse cx="24" cy="24" rx="9" ry="20" stroke="#FFFFFF" stroke-width="1.8"/>
+          <path d="M5 24H43" stroke="#FFFFFF" stroke-width="1.8"/>
+        </svg>
+      `;
+    }
+
+    function showError(msg) {
+      const box = document.getElementById('errorAlert');
+      box.textContent = msg;
+      box.style.display = 'block';
+      document.getElementById('resultCard').style.display = 'none';
+    }
+
+    function hideError() {
+      const box = document.getElementById('errorAlert');
+      box.style.display = 'none';
+      box.textContent = '';
+    }
+
+    async function searchInvoice(passedCode) {
+      const raw = typeof passedCode === 'string'
+        ? passedCode
+        : document.getElementById('invoiceCodeInput').value;
+      const code = String(raw || '').trim().toUpperCase();
+
+      hideError();
+      if (!code) {
+        showError('يرجى لصق أو إدخال كود الفاتورة أولاً.');
+        return;
+      }
+
+      const btn = document.getElementById('btnSearch');
+      btn.disabled = true;
+      btn.textContent = 'جاري البحث...';
+
+      try {
+        const res = await fetch(
+          `${SUPABASE_URL}/rest/v1/invoices?code=eq.${encodeURIComponent(code)}&select=*`,
+          {
+            headers: {
+              'apikey': SUPABASE_ANON_KEY,
+              'Content-Type': 'application/json'
+            }
+          }
+        );
+
+        if (!res.ok) {
+          showError('تعذر الوصول إلى قاعدة البيانات حالياً، يرجى المحاولة مرة أخرى.');
+          return;
+        }
+
+        const rows = await res.json();
+        if (!rows || !rows.length) {
+          showError(`لم يتم العثور على فاتورة بالكود (${code}). تأكد من نسخ الكود بشكل صحيح.`);
+          return;
+        }
+
+        renderFoundInvoice(rows[0]);
+      } catch (err) {
+        showError('حدث خطأ في الاتصال بالشبكة، يرجى التحقق من الإنترنت.');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'بحث واسترجاع الفاتورة';
+      }
+    }
+
+    function renderFoundInvoice(inv) {
+      foundCode = inv.code || '';
+      const total = Number(inv.total_amount || 0);
+      const remaining = Number(inv.remaining_amount || 0);
+
+      document.getElementById('resCode').textContent = foundCode;
+      document.getElementById('resInvoiceNo').textContent = inv.invoice_no || '---';
+      document.getElementById('resClientName').textContent = inv.client_name || '---';
+      document.getElementById('resDate').textContent = inv.invoice_date || '---';
+      document.getElementById('resTotal').textContent = `${total.toFixed(2)} ر.س`;
+      document.getElementById('resRemaining').textContent = `${remaining.toFixed(2)} ر.س`;
+
+      const badge = document.getElementById('resStatus');
+      if (remaining === 0 && total > 0) {
+        badge.textContent = 'مدفوع بالكامل';
+        badge.classList.add('paid');
+      } else {
+        badge.textContent = 'مدفوع جزئياً';
+        badge.classList.remove('paid');
+      }
+
+      const clientUrl = new URL('client.html', window.location.href);
+      clientUrl.searchParams.set('code', foundCode);
+      document.getElementById('btnOpenClientInvoice').href = clientUrl.toString();
+
+      document.getElementById('resultCard').style.display = 'block';
+    }
+
+    function copyFoundCode() {
+      if (!foundCode) return;
+      navigator.clipboard.writeText(foundCode);
+      alert(`تم نسخ الكود: ${foundCode}`);
+    }
+
+    function resetSearch() {
+      foundCode = '';
+      hideError();
+      document.getElementById('invoiceCodeInput').value = '';
+      document.getElementById('resultCard').style.display = 'none';
+      document.getElementById('invoiceCodeInput').focus();
+    }
+
+    window.addEventListener('load', () => {
+      const codeParam = new URLSearchParams(window.location.search).get('code');
+      if (codeParam) {
+        document.getElementById('invoiceCodeInput').value = codeParam.toUpperCase();
+        searchInvoice(codeParam);
+      }
+    });
+  </script>
+</body>
+</html>
